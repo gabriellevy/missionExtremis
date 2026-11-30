@@ -45,13 +45,13 @@ public final class Missions {
                 "Rumeurs de possession démoniaque",
                 "Une sonde espionne a rapporté plusieurs conversations éparses contenant des mots clés "
                         + "associés aux possessions démoniaques : folie, langues inconnues, prescience, "
-                        + "profanités\u2026 Rien n\u2019est prouvé et les pistes sont faibles mais cela est plus "
-                        + "prudent d\u2019enqu\u00eater.",
+                        + "profanités… Rien n’est prouvé et les pistes sont faibles mais cela est plus "
+                        + "prudent d’enquêter.",
                 Lieu.SURESNES,
                 List.of(Competence.RAGOT, Competence.ELOQUENCE, Competence.FORCE_MENTALE),
                 List.of(
                         EvtMission.builder("recherche-du-cas", "Recherche du cas")
-                                .introduction("Les arrangeurs s\u2019enquièrent discrètement autour d\u2019eux.")
+                                .introduction("Les arrangeurs s’enquièrent discrètement autour d’eux.")
                                 .duree(dRecherche)
                                 .test(new SimpleTest(Competence.RAGOT, 20))
                                 .succes(EffetReussite.builder()
@@ -62,7 +62,7 @@ public final class Missions {
                                 .echec(EffetEchec.builder()
                                         .texteSimple("Les arrangeurs ne trouvent aucune piste fiable. "
                                                 + "Recommencer à \"Recherche du cas\".")
-                                        .texteCritique("Le personnage qui a échoué au test s\u2019est fait "
+                                        .texteCritique("Le personnage qui a échoué au test s’est fait "
                                                 + "détester par tout le voisinage avec ses questions. Il a été "
                                                 + "chassé du quartier. Recommencer à \"Recherche du cas\".")
                                         .exclureJoueur()
@@ -70,7 +70,7 @@ public final class Missions {
                                         .build())
                                 .build(),
                         EvtMission.builder("convaincre-la-famille", "Convaincre la famille")
-                                .introduction("La famille de la victime refuse de laisser des étrangers s\u2019approcher.")
+                                .introduction("La famille de la victime refuse de laisser des étrangers s’approcher.")
                                 .duree(dConvaincre)
                                 .test(new SimpleTest(Competence.ELOQUENCE, 20))
                                 .succes(EffetReussite.builder()
@@ -83,10 +83,10 @@ public final class Missions {
                                         .evenementSuivant("convaincre-la-famille")
                                         .build())
                                 .build(),
-                        EvtMission.builder("choix-du-traitement", "L\u2019horrible victime")
-                                .introduction("L\u2019apparence horrible de la victime possédée glace le sang des arrangeurs.")
+                        EvtMission.builder("choix-du-traitement", "L’horrible victime")
+                                .introduction("L’apparence horrible de la victime possédée glace le sang des arrangeurs.")
                                 .duree(Duration.ZERO)
-                                .effet("L\u2019apparence horrible de la victime possédée co\u00fbte 2 de sang-froid "
+                                .effet("L’apparence horrible de la victime possédée coûte 2 de sang-froid "
                                         + "à chaque personnage.")
                                 .perteSangFroidEquipe(2)
                                 .branche("Un arrangeur sait pratiquer un exorcisme.",
@@ -100,7 +100,7 @@ public final class Missions {
                                         + "de la victime.",
                                         equipe -> equipe.stream().anyMatch(c -> estCruelOuSociopathe(c)),
                                         "tentative-de-meurtre")
-                                .branche("Votre équipe n\u2019a pas de quoi remplir la mission "
+                                .branche("Votre équipe n’a pas de quoi remplir la mission "
                                         + "mais vous pouvez en renvoyer une autre.",
                                         equipe -> true,
                                         "abandon")
@@ -134,13 +134,13 @@ public final class Missions {
                                         .evenementSuivant(null)
                                         .build())
                                 .echec(EffetEchec.builder()
-                                        .texteSimple("L\u2019internement échoue : la famille refuse de laisser "
+                                        .texteSimple("L’internement échoue : la famille refuse de laisser "
                                                 + "emmener la victime. Recommencer à \"Psychiatrie\".")
                                         .evenementSuivant("psychiatrie")
                                         .build())
                                 .build(),
                         EvtMission.builder("tentative-de-meurtre", "Tentative de meurtre")
-                                .introduction("Un arrangeur cruel va tenter d\u2019assassiner la victime "
+                                .introduction("Un arrangeur cruel va tenter d’assassiner la victime "
                                         + "possédée pour chasser le démon.")
                                 .duree(Duration.ZERO)
                                 .testeurFiltre(c -> estCruelOuSociopathe(c))
@@ -152,14 +152,14 @@ public final class Missions {
                                         .build())
                                 .echec(EffetEchec.builder()
                                         .texteSimple("La tentative échoue et le perso assassin perd 2D10 vitalité. "
-                                                + "Votre équipe n\u2019a pas de quoi remplir la mission "
+                                                + "Votre équipe n’a pas de quoi remplir la mission "
                                                 + "mais vous pouvez en renvoyer une autre.")
                                         .degatsAleatoires(2, 10)
                                         .evenementSuivant("abandon")
                                         .build())
                                 .build(),
                         EvtMission.builder("abandon", "Abandon")
-                                .introduction("Votre équipe n\u2019a pas de quoi remplir la mission.")
+                                .introduction("Votre équipe n’a pas de quoi remplir la mission.")
                                 .duree(Duration.ZERO)
                                 .build()));
     }
@@ -251,7 +251,7 @@ public final class Missions {
                 .introduction("Les arrangeurs scrutent les environs à la recherche de bandits.")
                 .test(new SimpleTest(Competence.VIGILANCE, 0))
                 .succes(EffetReussite.builder()
-                        .texteSimple("Les environs sont s\u00fbrs pour l'instant.")
+                        .texteSimple("Les environs sont sûrs pour l'instant.")
                         .evenementSuivant("victoire")
                         .build())
                 .echec(EffetEchec.builder()
@@ -274,7 +274,7 @@ public final class Missions {
                         + "pour passer l'hiver mais les travaux de pose des rails de chemin de fer qui "
                         + "devraient les approvisionner n'en finissent pas. Allez mettre de l'ordre "
                         + "sur le chantier. Attention, les conditions sont rudes : pas d'électricité, "
-                        + "pas d'engins de chantier et la neige commence à tomber. Il y a m\u00eame des "
+                        + "pas d'engins de chantier et la neige commence à tomber. Il y a même des "
                         + "rumeurs de bandits en maraude.",
                 Lieu.UKRAINE,
                 List.of(Competence.PERIPLE, Competence.COMMANDEMENT, Competence.ENDURANCE,
@@ -402,7 +402,7 @@ public final class Missions {
                                 .test(new SimpleTest(Competence.FORCE_MENTALE, 0))
                                 .succes(EffetReussite.builder()
                                         .texteSimple("L'envie de s'emparer de l'argent est "
-                                                + "ma\u00eetrisée : les arrangeurs tendent la main à "
+                                                + "maîtrisée : les arrangeurs tendent la main à "
                                                 + "Loreline.")
                                         .evenementSuivant("convaincre-lorelime")
                                         .build())
@@ -425,7 +425,7 @@ public final class Missions {
                                         .build())
                                 .echec(EffetEchec.builder()
                                         .texteSimple("La fusillade tourne mal : un personnage au "
-                                                + "hasard subit 2D10 de dég\u00e2ts. Recommencer à "
+                                                + "hasard subit 2D10 de dégâts. Recommencer à "
                                                 + "\"Voler l'argent\".")
                                         .degatsAleatoiresMembreAuHasard(2, 10)
                                         .evenementSuivant("voler-le-butin")
@@ -457,7 +457,7 @@ public final class Missions {
                                         .build())
                                 .echec(EffetEchec.builder()
                                         .texteSimple("Loreline s'enfuit ! Un personnage au hasard "
-                                                + "est blessé et subit 2D10 de dég\u00e2ts. Il faut "
+                                                + "est blessé et subit 2D10 de dégâts. Il faut "
                                                 + "retrouver les tueurs qui le traquent.")
                                         .degatsAleatoiresMembreAuHasard(2, 10)
                                         .evenementSuivant("piste-du-tueur-1")
@@ -488,7 +488,7 @@ public final class Missions {
                                         .build())
                                 .build(),
                         EvtMission.builder("fin-de-la-traque", "Fin de la traque")
-                                .introduction("Les arrangeurs ont semé le tueur\u2026 mais celui-ci "
+                                .introduction("Les arrangeurs ont semé le tueur… mais celui-ci "
                                         + "a survécu.")
                                 .duree(Duration.ZERO)
                                 .effet("Le tueur a survécu : les arrangeurs ont échoué. "
@@ -505,7 +505,7 @@ public final class Missions {
                                         .evenementSuivant(null)
                                         .build())
                                 .echec(EffetEchec.builder()
-                                        .texteSimple("L'arrangeur attaqué subit 3D10 de dég\u00e2ts. "
+                                        .texteSimple("L'arrangeur attaqué subit 3D10 de dégâts. "
                                                 + "Le tueur reprend la traque.")
                                         .degatsAleatoires(3, 10)
                                         .evenementSuivant("poursuivis-par-chigur")
@@ -518,7 +518,7 @@ public final class Missions {
                                 .test(new SimpleTest(Competence.EVALUATION, -20))
                                 .succes(EffetReussite.builder()
                                         .texteSimple("Vous retrouvez le principal et il attaque "
-                                                + "aussit\u00f4t.")
+                                                + "aussitôt.")
                                         .evenementSuivant("confrontation-avec-chigur")
                                         .build())
                                 .echec(EffetEchec.builder()
@@ -534,7 +534,7 @@ public final class Missions {
                                 .test(new SimpleTest(Competence.EVALUATION, -20))
                                 .succes(EffetReussite.builder()
                                         .texteSimple("Vous retrouvez le principal et il attaque "
-                                                + "aussit\u00f4t.")
+                                                + "aussitôt.")
                                         .evenementSuivant("confrontation-avec-chigur")
                                         .build())
                                 .echec(EffetEchec.builder()
@@ -550,7 +550,7 @@ public final class Missions {
                                 .test(new SimpleTest(Competence.EVALUATION, -20))
                                 .succes(EffetReussite.builder()
                                         .texteSimple("Vous retrouvez le principal et il attaque "
-                                                + "aussit\u00f4t.")
+                                                + "aussitôt.")
                                         .evenementSuivant("confrontation-avec-chigur")
                                         .build())
                                 .echec(EffetEchec.builder()
@@ -591,13 +591,13 @@ public final class Missions {
                                         .build())
                                 .echec(EffetEchec.builder()
                                         .texteSimple("Celui qui rate son test de chance subit "
-                                                + "3D10 de dég\u00e2ts.")
+                                                + "3D10 de dégâts.")
                                         .degatsAleatoires(3, 10)
                                         .evenementSuivant("interroger-la-femme")
                                         .build())
                                 .build(),
                         EvtMission.builder("chigur-abattu", "Chigur est abattu")
-                                .introduction("Le tueur du cartel g\u00eet au sol.")
+                                .introduction("Le tueur du cartel gît au sol.")
                                 .duree(Duration.ZERO)
                                 .effet("Le tueur Chigur est neutralisé. Reste à retrouver "
                                         + "Loreline et l'argent pour accomplir la mission.")
@@ -639,7 +639,7 @@ public final class Missions {
                                 .test(new SimpleTest(Competence.FORCE_MENTALE, 0))
                                 .succes(EffetReussite.builder()
                                         .texteSimple("L'envie de s'emparer de l'argent est "
-                                                + "ma\u00eetrisée : les arrangeurs tendent la main à "
+                                                + "maîtrisée : les arrangeurs tendent la main à "
                                                 + "Loreline.")
                                         .evenementSuivant("sommation-a-lorelime")
                                         .build())
@@ -677,7 +677,7 @@ public final class Missions {
                                         .build())
                                 .echec(EffetEchec.builder()
                                         .texteSimple("Loreline s'enfuit ! Un personnage au "
-                                                + "hasard est blessé et subit 2D10 de dég\u00e2ts.")
+                                                + "hasard est blessé et subit 2D10 de dégâts.")
                                         .degatsAleatoiresMembreAuHasard(2, 10)
                                         .evenementSuivant("retrouver-le-fugitif")
                                         .build())
@@ -696,7 +696,7 @@ public final class Missions {
                                         .build())
                                 .echec(EffetEchec.builder()
                                         .texteSimple("La fusillade tourne mal : un personnage au "
-                                                + "hasard subit 2D10 de dég\u00e2ts. Recommencer à "
+                                                + "hasard subit 2D10 de dégâts. Recommencer à "
                                                 + "\"Abattre le fugitif\".")
                                         .degatsAleatoiresMembreAuHasard(2, 10)
                                         .evenementSuivant("abattre-le-fugitif")

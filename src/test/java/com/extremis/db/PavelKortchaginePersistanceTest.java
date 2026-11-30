@@ -26,7 +26,7 @@ class PavelKortchaginePersistanceTest {
         CharacterEntity pavel = repository.findById("seed-10").orElseThrow();
         assertThat(pavel.getName()).isEqualTo("Pavel Kortchagine");
         assertThat(pavel.getCoterie()).isEqualTo("jacobin");
-        assertThat(pavel.getCarriere()).isEqualTo("Lyc\u00e9en");
+        assertThat(pavel.getCarriere()).isEqualTo("Lycéen");
         assertThat(pavel.getSkillBase()).isEqualTo(30);
         assertThat(pavel.getSkills()).hasSize(9);
         assertThat(valeur(pavel, Competence.ANIMAUX)).isEqualTo(-5);
@@ -39,15 +39,15 @@ class PavelKortchaginePersistanceTest {
         assertThat(valeur(pavel, Competence.VIGILANCE)).isEqualTo(5);
         assertThat(valeur(pavel, Competence.VOLONTE)).isEqualTo(-10);
         assertThat(pavel.getTraits()).extracting(CharacterTraitEntity::getName)
-                .containsExactly("Loyal", "M\u00e9fiant");
+                .containsExactly("Loyal", "Méfiant");
         assertThat(pavel.getMaitrises()).extracting(CharacterMaitriseEntity::getNom)
-                .containsExactly("Accord\u00e9on");
+                .containsExactly("Accordéon");
         assertThat(pavel.getVitaliteDepart()).isEqualTo(18);
         assertThat(pavel.getVitalite()).isEqualTo(18);
         assertThat(pavel.getSangFroidDepart()).isEqualTo(18);
         assertThat(pavel.getSangFroid()).isEqualTo(18);
         assertThat(pavel.getInventory()).extracting(CharacterItemEntity::getLabel)
-                .containsExactly("Accord\u00e9on", "Pistolet");
+                .containsExactly("Accordéon", "Pistolet");
         assertThat(repository.findAll()).noneMatch(c -> c.getName().equals("Welf Schwarzschutze"));
     }
 

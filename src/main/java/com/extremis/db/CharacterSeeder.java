@@ -109,7 +109,7 @@ public class CharacterSeeder implements ApplicationRunner {
                 c.addMaitrise("Exorcisme");
                 c.addMaitrise("Théologie");
                 repository.save(c);
-                log.info("Ma\u00eetrises Exorcisme et Th\u00e9ologie ajoutees au P\u00e8re Damian Karras");
+                log.info("Maîtrises Exorcisme et Théologie ajoutees au Père Damian Karras");
             }
         });
         if (ajoute[0]) {
@@ -135,7 +135,7 @@ public class CharacterSeeder implements ApplicationRunner {
     }
 
     private void genereChigur() {
-        seed("seed-13", "Chigur", "Ach\u00e9ron", "assassin",
+        seed("seed-13", "Chigur", "Achéron", "assassin",
                 new Competence[]{Competence.CHANCE, Competence.CHARME, Competence.CREDIT_SOCIAL,
                         Competence.DISCRETION, Competence.ELOQUENCE, Competence.FORCE, Competence.FORCE_MENTALE,
                         Competence.INTELLIGENCE, Competence.INTIMIDATION, Competence.INTUITION,
@@ -143,13 +143,13 @@ public class CharacterSeeder implements ApplicationRunner {
                 new int[]{20, -13, -15, 5, -3, -5, 10, 8, 5, -3, -3, 20, 10},
                 new String[]{ViceEtVertu.SOCIABLE.vice(), ViceEtVertu.BIENVEILLANT.vice()}, 30);
         repository.findById("seed-13").ifPresent(c -> {
-            c.setDescription("Chigur est en th\u00e9orie un enqu\u00eateur mais sa vraie passion est l'assassinat. "
-                    + "Il le pratique de mani\u00e8re opportuniste pour son plaisir de psychopathe, m\u00eame s'il essaye "
-                    + "de se faire payer pour cela. Sa chance insolente et sa cruaut\u00e9 en font une inqui\u00e9tante "
-                    + "incarnation de la mort qu'il vaudrait probablement mieux \u00e9liminer qu'employer, mais pour "
-                    + "une raison inconnue les routines pr\u00e9dictives affirment que son existence favorise l'\u00e9quilibre "
-                    + "de la constitution. 36 ans, destin 5. V\u00e9cus : votre esprit a fini par \u00eatre aussi sec que votre "
-                    + "corps sobre et pur, vous y perdez en imagination ; a communi\u00e9 avec les anc\u00eatres ach\u00e9roniens "
+            c.setDescription("Chigur est en théorie un enquêteur mais sa vraie passion est l'assassinat. "
+                    + "Il le pratique de manière opportuniste pour son plaisir de psychopathe, même s'il essaye "
+                    + "de se faire payer pour cela. Sa chance insolente et sa cruauté en font une inquiétante "
+                    + "incarnation de la mort qu'il vaudrait probablement mieux éliminer qu'employer, mais pour "
+                    + "une raison inconnue les routines prédictives affirment que son existence favorise l'équilibre "
+                    + "de la constitution. 36 ans, destin 5. Vécus : votre esprit a fini par être aussi sec que votre "
+                    + "corps sobre et pur, vous y perdez en imagination ; a communié avec les ancêtres achéroniens "
                     + "en semi-vie.");
             repository.save(c);
         });
@@ -167,9 +167,9 @@ public class CharacterSeeder implements ApplicationRunner {
             c.setVitalite(13);
             c.setSangFroidDepart(14);
             c.setSangFroid(14);
-            c.setDescription("Fils de bourgeois aux penchants malhonn\u00eates, Vidocq va de vols en bagarre en passant "
-                    + "par les tripots et les bordels. Grand et costaud, de compagnie agr\u00e9able bien qu'un peu "
-                    + "rustaud. V\u00e9cus : po\u00e8te rat\u00e9, gros joueur malchanceux.");
+            c.setDescription("Fils de bourgeois aux penchants malhonnêtes, Vidocq va de vols en bagarre en passant "
+                    + "par les tripots et les bordels. Grand et costaud, de compagnie agréable bien qu'un peu "
+                    + "rustaud. Vécus : poète raté, gros joueur malchanceux.");
             repository.save(c);
         });
     }
@@ -212,23 +212,23 @@ public class CharacterSeeder implements ApplicationRunner {
     }
 
     private void generePavelKortchagine() {
-        seed("seed-10", "Pavel Kortchagine", "jacobin", "Lyc\u00e9en",
+        seed("seed-10", "Pavel Kortchagine", "jacobin", "Lycéen",
                 new Competence[]{Competence.ANIMAUX, Competence.CHANCE, Competence.COMMANDEMENT,
                         Competence.ELOQUENCE, Competence.INTELLIGENCE, Competence.INTIMIDATION,
                         Competence.MARCHANDAGE, Competence.VIGILANCE, Competence.VOLONTE},
                 new int[]{-5, 30, 10, 10, 1, 5, -5, 5, -10},
                 new String[]{ViceEtVertu.LOYAL.vertu(), ViceEtVertu.NAIF.vice()}, 30);
         repository.findById("seed-10").ifPresent(c -> {
-            c.addMaitrise("Accord\u00e9on");
-            c.addItem("Accord\u00e9on");
+            c.addMaitrise("Accordéon");
+            c.addItem("Accordéon");
             c.addItem("Pistolet");
             c.setVitaliteDepart(18);
             c.setVitalite(18);
             c.setSangFroidDepart(18);
             c.setSangFroid(18);
-            c.setDescription("H\u00e9ros du roman \u00ab Et l'acier fut tremp\u00e9 \u00bb de Nicolas Ostrovski : "
-                    + "lyc\u00e9en de 16 ans de la coterie des jacobins, volontaire et d\u00e9vou\u00e9 \u00e0 la cause r\u00e9volutionnaire. "
-                    + "Loyal mais m\u00e9fiant, il joue de l'accord\u00e9on et porte un pistolet.");
+            c.setDescription("Héros du roman « Et l'acier fut trempé » de Nicolas Ostrovski : "
+                    + "lycéen de 16 ans de la coterie des jacobins, volontaire et dévoué à la cause révolutionnaire. "
+                    + "Loyal mais méfiant, il joue de l'accordéon et porte un pistolet.");
             repository.save(c);
         });
     }
@@ -241,8 +241,8 @@ public class CharacterSeeder implements ApplicationRunner {
                 new int[]{10, 20, -20, 10, 20, 10, 10, -10},
                 new String[]{ViceEtVertu.HUMBLE.vice(), ViceEtVertu.LOYAL.vice(2)}, 36);
         repository.findById("seed-02").ifPresent(c -> {
-            c.addSpecialite("Jouer la com\u00e9die + 10");
-            c.addSpecialite("D\u00e9guisement + 10");
+            c.addSpecialite("Jouer la comédie + 10");
+            c.addSpecialite("Déguisement + 10");
             c.setVitaliteDepart(13);
             c.setVitalite(13);
             c.setSangFroidDepart(17);
@@ -266,7 +266,7 @@ public class CharacterSeeder implements ApplicationRunner {
         repository.findById("seed-11").ifPresent(c -> {
             if (c.getMaitrises().isEmpty()) {
                 c.addMaitrise("Exorcisme");
-                c.addMaitrise("Th\u00e9ologie");
+                c.addMaitrise("Théologie");
             }
             c.setVitaliteDepart(19);
             c.setVitalite(19);
@@ -277,7 +277,7 @@ public class CharacterSeeder implements ApplicationRunner {
     }
 
     private void genereDavid() {
-        seed("seed-05", "David", "Ach\u00e9ron", "Lyc\u00e9en",
+        seed("seed-05", "David", "Achéron", "Lycéen",
                 new Competence[]{Competence.CHARME, Competence.FORCE, Competence.FORCE_MENTALE,
                         Competence.INTELLIGENCE, Competence.INTIMIDATION, Competence.PROTECTION_DU_CONSUL,
                         Competence.VOLONTE},
@@ -285,23 +285,23 @@ public class CharacterSeeder implements ApplicationRunner {
                 new String[]{ViceEtVertu.EMPATHIQUE.vice(), ViceEtVertu.BIENVEILLANT.vice()}, 33);
         repository.findById("seed-05").ifPresent(c -> {
             c.addMaitrise("Mentaliste");
-            c.addSort("Lecture de pens\u00e9es");
-            c.addSort("Connaissance du temps \u00e9coul\u00e9");
+            c.addSort("Lecture de pensées");
+            c.addSort("Connaissance du temps écoulé");
             c.addSort("Influence insidieuse");
             c.addSort("Domination");
             c.setVitaliteDepart(15);
             c.setVitalite(15);
             c.setSangFroidDepart(18);
             c.setSangFroid(18);
-            c.setDescription("Enfant sociopathique de 13 ans, \u00e0 la nature inconnue et aux \u00e9tranges pouvoirs mentaux. "
-                    + "Il sent qu\u2019il n\u2019est pas de nature humaine, qu\u2019il est n\u00e9 par accident parmi cette rare "
-                    + "infanterie et qu\u2019il doit l\u2019\u00e9viter ou la dominer.");
+            c.setDescription("Enfant sociopathique de 13 ans, à la nature inconnue et aux étranges pouvoirs mentaux. "
+                    + "Il sent qu’il n’est pas de nature humaine, qu’il est né par accident parmi cette rare "
+                    + "infanterie et qu’il doit l’éviter ou la dominer.");
             repository.save(c);
         });
     }
 
     private void genereLune() {
-        seed("seed-06", "Lune", "F\u00e9riques", "mendiante",
+        seed("seed-06", "Lune", "Fériques", "mendiante",
                 new Competence[]{Competence.ANIMAUX, Competence.CHANCE, Competence.COMMANDEMENT,
                         Competence.DISCRETION, Competence.EVALUATION, Competence.INTELLIGENCE,
                         Competence.INTUITION, Competence.REFLEXES, Competence.RICHESSE,
@@ -311,15 +311,15 @@ public class CharacterSeeder implements ApplicationRunner {
                         ViceEtVertu.DISCIPLINE.vice()}, 24);
         repository.findById("seed-06").ifPresent(c -> {
             c.addSpecialite("Tromperie + 10");
-            c.addSort("Brise l\u00e9g\u00e8re");
+            c.addSort("Brise légère");
             c.addSort("Sons et silence");
             c.addSort("Passe-muraille");
             c.setVitaliteDepart(12);
             c.setVitalite(12);
             c.setSangFroidDepart(14);
             c.setSangFroid(14);
-            c.setDescription("Mendiante de 14 ans membre de la coterie des F\u00e9riques, "
-                    + "elle ma\u00eetrise les sorts de l'air.");
+            c.setDescription("Mendiante de 14 ans membre de la coterie des Fériques, "
+                    + "elle maîtrise les sorts de l'air.");
             repository.save(c);
         });
     }
@@ -337,14 +337,14 @@ public class CharacterSeeder implements ApplicationRunner {
             c.setSangFroidDepart(14);
             c.setSangFroid(14);
             c.addItem("Bijoux de grande valeur");
-            c.addItem("Perruques de tous types avec \u00e9pingles \u00e0 cheveux de tous types");
-            c.setDescription("Chinoise de 67 ans, grosse voire ob\u00e8se, tr\u00e8s maquill\u00e9e avec des ongles "
-                    + "tr\u00e8s longs vernis en rouge. Elle est chauve et porte des perruques extravagantes coiff\u00e9es "
-                    + "de piques \u00e0 cheveux chinois. Elle porte une profusion de bijoux : colliers de perles, "
-                    + "colliers de jade, bagues \u00e0 chaque doigt, bras charg\u00e9s de bracelets d'or. Elle porte une "
+            c.addItem("Perruques de tous types avec épingles à cheveux de tous types");
+            c.setDescription("Chinoise de 67 ans, grosse voire obèse, très maquillée avec des ongles "
+                    + "très longs vernis en rouge. Elle est chauve et porte des perruques extravagantes coiffées "
+                    + "de piques à cheveux chinois. Elle porte une profusion de bijoux : colliers de perles, "
+                    + "colliers de jade, bagues à chaque doigt, bras chargés de bracelets d'or. Elle porte une "
                     + "tenue traditionnelle chinoise de couleur jaune. Elle se tient toujours assise, avec une amulette "
                     + "porte chance dans la main et un jeu de cartes sur elle. Handicaps : grosse (44), joueuse "
-                    + "compulsive (34), doigts cass\u00e9s par un client m\u00e9content il y a longtemps.");
+                    + "compulsive (34), doigts cassés par un client mécontent il y a longtemps.");
             repository.save(c);
         });
     }

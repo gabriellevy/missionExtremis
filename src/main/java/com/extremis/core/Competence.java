@@ -36,7 +36,7 @@ public enum Competence {
     TIR("Tir"),
     TROMPERIE("Tromperie"),
     VIGILANCE("Vigilance"),
-    VOLONTE("Volont\u00e9");
+    VOLONTE("Volonté");
 
     private final String label;
 

@@ -68,7 +68,7 @@ class BlessuresChigurPersistanceTest {
 
         List<String> journal = execution.logLines().stream().map(LigneJournal::texte).toList();
         // Chigur a attaque et blesse l'arrangeur
-        assertThat(journal).anyMatch(l -> l.contains("Le tueur a rep\u00e9r\u00e9 les arrangeurs."));
+        assertThat(journal).anyMatch(l -> l.contains("Le tueur a repéré les arrangeurs."));
         assertThat(journal).anyMatch(l -> l.contains("subit 3D10 degats"));
         // en cours de mission, la blessure est deja visible cote execution
         assertThat(entity.getTeam().get(0).getVitalite()).isLessThan(18);

@@ -131,7 +131,7 @@ public final class ResolveurDEvenement {
         } else {
             journal.accept(new LigneJournal(joueur.name() + " tente le test de " + test.skill().label()
                     + " (cible " + testAjuste.target(joueur, equipe) + " sur D100) : " + libelle(resultat)
-                    + " (co\u00efncidence calcul\u00e9e)."));
+                    + " (coïncidence calculée)."));
         }
         if (resultat.estReussite()) {
             ResultatEvenement r = appliquerReussite(evenement, resultat, joueur, etat, journal);
@@ -264,7 +264,7 @@ public final class ResolveurDEvenement {
             } else {
                 journal.accept(new LigneJournal(joueur.name() + " tente le test de " + test.skill().label()
                         + " (cible " + test.target(joueur, equipe) + " sur D100) : " + libelle(resultat)
-                        + " (co\u00efncidence calcul\u00e9e)."));
+                        + " (coïncidence calculée)."));
             }
             if (resultat.estReussite()) {
                 appliquerReussite(evenement, resultat, joueur, etat, journal);

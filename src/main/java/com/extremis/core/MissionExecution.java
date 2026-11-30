@@ -308,8 +308,8 @@ public final class MissionExecution {
         }
         snapshotCorrigeable = null;
         dernierTestRate = null;
-        logLines.add(new LigneJournal("Jeton joker d\u00e9pens\u00e9 \u2014 co\u00efncidence calcul\u00e9e :"
-                + " le dernier test est annul\u00e9 et r\u00e9ussi automatiquement."));
+        logLines.add(new LigneJournal("Jeton joker dépensé — coïncidence calculée :"
+                + " le dernier test est annulé et réussi automatiquement."));
         forcerProchaineReussite = true;
         advance(maintenant);
         return true;
@@ -321,8 +321,8 @@ public final class MissionExecution {
         }
         Character ancien = team.get(index);
         team.set(index, nouveau);
-        logLines.add(new LigneJournal("Co\u00efncidence calcul\u00e9e : " + nouveau.name()
-                + " rejoint l'\u00e9quipe \u00e0 la vol\u00e9e et remplace " + ancien.name() + "."));
+        logLines.add(new LigneJournal("Coïncidence calculée : " + nouveau.name()
+                + " rejoint l'équipe à la volée et remplace " + ancien.name() + "."));
         return true;
     }
 }
