@@ -128,6 +128,31 @@ public class CharacterSeeder implements ApplicationRunner {
             repository.delete(c);
             log.info("Personnage seed-01 (Alphonse Hercule de Gascoigne) retire du catalogue");
         });
+        if (!repository.existsById("seed-13")) {
+            genereChigur();
+            ajoute[0] = true;
+        }
+    }
+
+    private void genereChigur() {
+        seed("seed-13", "Chigur", "Ach\u00e9ron", "assassin",
+                new Competence[]{Competence.CHANCE, Competence.CHARME, Competence.DISCRETION,
+                        Competence.ELOQUENCE, Competence.FORCE, Competence.FORCE_MENTALE,
+                        Competence.INTELLIGENCE, Competence.INTIMIDATION, Competence.INTUITION,
+                        Competence.MARCHANDAGE, Competence.TIR, Competence.VOLONTE},
+                new int[]{20, -13, 5, -3, -5, 10, 8, 5, -3, -3, 20, 10},
+                new String[]{ViceEtVertu.SOCIABLE.vice(), ViceEtVertu.BIENVEILLANT.vice()}, 30);
+        repository.findById("seed-13").ifPresent(c -> {
+            c.setDescription("Chigur est en th\u00e9orie un enqu\u00eateur mais sa vraie passion est l'assassinat. "
+                    + "Il le pratique de mani\u00e8re opportuniste pour son plaisir de psychopathe, m\u00eame s'il essaye "
+                    + "de se faire payer pour cela. Sa chance insolente et sa cruaut\u00e9 en font une inqui\u00e9tante "
+                    + "incarnation de la mort qu'il vaudrait probablement mieux \u00e9liminer qu'employer, mais pour "
+                    + "une raison inconnue les routines pr\u00e9dictives affirment que son existence favorise l'\u00e9quilibre "
+                    + "de la constitution. 36 ans, destin 5. V\u00e9cus : votre esprit a fini par \u00eatre aussi sec que votre "
+                    + "corps sobre et pur, vous y perdez en imagination ; a communi\u00e9 avec les anc\u00eatres ach\u00e9roniens "
+                    + "en semi-vie.");
+            repository.save(c);
+        });
     }
 
     private void genereVidocq() {
@@ -365,6 +390,7 @@ public class CharacterSeeder implements ApplicationRunner {
         generePavelKortchagine();
         generePereDamianKarras();
         genereJeanTrenton();
+        genereChigur();
         log.info("Catalogue de personnages initialise : {} personnages", repository.count());
     }
 
