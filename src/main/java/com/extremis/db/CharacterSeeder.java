@@ -132,6 +132,15 @@ public class CharacterSeeder implements ApplicationRunner {
             genereChigur();
             ajoute[0] = true;
         }
+        repository.findById("seed-13").filter(c -> c.getVitaliteDepart() != 17 || c.getSangFroidDepart() != 19).ifPresent(c -> {
+            c.setVitaliteDepart(17);
+            c.setVitalite(17);
+            c.setSangFroidDepart(19);
+            c.setSangFroid(19);
+            repository.save(c);
+            log.info("Vitalité et sang-froid de Chigur corrigés (17/19)");
+            ajoute[0] = true;
+        });
     }
 
     private void genereChigur() {
@@ -151,6 +160,10 @@ public class CharacterSeeder implements ApplicationRunner {
                     + "de la constitution. 36 ans, destin 5. Vécus : votre esprit a fini par être aussi sec que votre "
                     + "corps sobre et pur, vous y perdez en imagination ; a communié avec les ancêtres achéroniens "
                     + "en semi-vie.");
+            c.setVitaliteDepart(17);
+            c.setVitalite(17);
+            c.setSangFroidDepart(19);
+            c.setSangFroid(19);
             repository.save(c);
         });
     }
