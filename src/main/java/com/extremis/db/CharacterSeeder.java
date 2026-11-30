@@ -136,11 +136,11 @@ public class CharacterSeeder implements ApplicationRunner {
 
     private void genereChigur() {
         seed("seed-13", "Chigur", "Ach\u00e9ron", "assassin",
-                new Competence[]{Competence.CHANCE, Competence.CHARME, Competence.DISCRETION,
-                        Competence.ELOQUENCE, Competence.FORCE, Competence.FORCE_MENTALE,
+                new Competence[]{Competence.CHANCE, Competence.CHARME, Competence.CREDIT_SOCIAL,
+                        Competence.DISCRETION, Competence.ELOQUENCE, Competence.FORCE, Competence.FORCE_MENTALE,
                         Competence.INTELLIGENCE, Competence.INTIMIDATION, Competence.INTUITION,
                         Competence.MARCHANDAGE, Competence.TIR, Competence.VOLONTE},
-                new int[]{20, -13, 5, -3, -5, 10, 8, 5, -3, -3, 20, 10},
+                new int[]{20, -13, -15, 5, -3, -5, 10, 8, 5, -3, -3, 20, 10},
                 new String[]{ViceEtVertu.SOCIABLE.vice(), ViceEtVertu.BIENVEILLANT.vice()}, 30);
         repository.findById("seed-13").ifPresent(c -> {
             c.setDescription("Chigur est en th\u00e9orie un enqu\u00eateur mais sa vraie passion est l'assassinat. "
