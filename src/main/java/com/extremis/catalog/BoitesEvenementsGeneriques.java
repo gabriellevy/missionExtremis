@@ -44,24 +44,24 @@ public final class BoitesEvenementsGeneriques {
         String endurance = prefixe + "-endurance";
         String forceMentale = prefixe + "-force-mentale";
         return new Boite(List.of(
-                EvtMission.builder(periple, "Test de p\u00e9riple")
-                        .introduction("La marche vers le chantier \u00e0 travers la for\u00eat glaciale.")
+                EvtMission.builder(periple, "Test de périple")
+                        .introduction("La marche vers le chantier à travers la forêt glaciale.")
                         .duree(Duration.ofHours(4))
                         .test(new SimpleTest(Competence.PERIPLE, 0))
                         .succes(EffetReussite.builder()
-                                .texteSimple("R\u00e9ussite : vous avez atteint l'objectif.")
+                                .texteSimple("Réussite : vous avez atteint l'objectif.")
                                 .evenementSuivant(evenementEnCasDeReussite)
                                 .build())
                         .echec(EffetEchec.builder()
-                                .texteSimple("Vous avez du mal \u00e0 trouver le lieu et vous perdez "
-                                        + "dans la for\u00eat glaciale.")
+                                .texteSimple("Vous avez du mal à trouver le lieu et vous perdez "
+                                        + "dans la forêt glaciale.")
                                 .ajustementDifficulte(20)
                                 .evenementAjuste(periple)
                                 .evenementSuivant(endurance)
                                 .build())
                         .build(),
                 EvtMission.builder(endurance, "Souffrance (endurance, pour tous les personnages)")
-                        .introduction("Le froid et la fatigue p\u00e8sent sur chaque arrangeur.")
+                        .introduction("Le froid et la fatigue pèsent sur chaque arrangeur.")
                         .duree(Duration.ofHours(2))
                         .test(new SimpleTest(Competence.ENDURANCE, 0))
                         .testPourTous()
@@ -100,19 +100,19 @@ public final class BoitesEvenementsGeneriques {
     public static Boite travailEpuisant(String prefixe, Duration duree, String evenementEnCasDeReussite) {
         String travail = prefixe + "-travail";
         return new Boite(List.of(
-                EvtMission.builder(travail, "Travail \u00e9puisant (pour tous les personnages)")
+                EvtMission.builder(travail, "Travail épuisant (pour tous les personnages)")
                         .introduction("Chaque arrangeur travaille sur le chantier, dans le froid.")
                         .duree(duree)
                         .test(new SimpleTest(Competence.ENDURANCE, 0))
                         .testPourTous()
                         .succes(EffetReussite.builder()
-                                .texteSimple("Travail termin\u00e9.")
+                                .texteSimple("Travail terminé.")
                                 .evenementSuivant(evenementEnCasDeReussite)
                                 .build())
                         .echec(EffetEchec.builder()
-                                .texteSimple("L'\u00e9puisement vous terrasse (-2 vitalit\u00e9).")
-                                .texteCritique("\u00c9chec critique : l'\u00e9puisement vous terrasse "
-                                        + "(-5 vitalit\u00e9).")
+                                .texteSimple("L'épuisement vous terrasse (-2 vitalité).")
+                                .texteCritique("Échec critique : l'épuisement vous terrasse "
+                                        + "(-5 vitalité).")
                                 .degats(2)
                                 .degatsCritique(5)
                                 .evenementSuivant(evenementEnCasDeReussite)
@@ -136,20 +136,20 @@ public final class BoitesEvenementsGeneriques {
                 EvtMission.builder(attaque, "Attaque de bandits")
                         .introduction("Des bandits attaquent !")
                         .duree(Duration.ofHours(1))
-                        .branche("Un arrangeur poss\u00e8de une arme de tir : il tente d'abattre les bandits.",
+                        .branche("Un arrangeur possède une arme de tir : il tente d'abattre les bandits.",
                                 equipe -> equipe.stream()
                                         .anyMatch(BoitesEvenementsGeneriques::aUneArmeDeTir),
                                 tir)
-                        .branche("Personne n'est arm\u00e9 d'une arme de tir : il faut prot\u00e9ger le consul.",
+                        .branche("Personne n'est armé d'une arme de tir : il faut protéger le consul.",
                                 equipe -> true,
                                 protection)
                         .build(),
-                EvtMission.builder(tir, "\u00c9change de tir")
-                        .introduction("L'arrangeur arm\u00e9 tente d'abattre les bandits.")
+                EvtMission.builder(tir, "Échange de tir")
+                        .introduction("L'arrangeur armé tente d'abattre les bandits.")
                         .testeurFiltre(BoitesEvenementsGeneriques::aUneArmeDeTir)
                         .test(new SimpleTest(Competence.TIR, 0))
                         .succes(EffetReussite.builder()
-                                .texteSimple("Les bandits sont fauch\u00e9s par vos attaques et s'enfuient.")
+                                .texteSimple("Les bandits sont fauchés par vos attaques et s'enfuient.")
                                 .evenementSuivant(evenementEnCasDeReussite)
                                 .build())
                         .echec(EffetEchec.builder()
@@ -158,10 +158,10 @@ public final class BoitesEvenementsGeneriques {
                                 .build())
                         .build(),
                 EvtMission.builder(protection, "Protection du consul")
-                        .introduction("Sans arme de tir, il faut prot\u00e9ger le consul des assauts.")
+                        .introduction("Sans arme de tir, il faut protéger le consul des assauts.")
                         .test(new SimpleTest(Competence.PROTECTION_DU_CONSUL, 0))
                         .succes(EffetReussite.builder()
-                                .texteSimple("Le consul est \u00e0 l'abri.")
+                                .texteSimple("Le consul est à l'abri.")
                                 .evenementSuivant(corpsACorps)
                                 .build())
                         .echec(EffetEchec.builder()
@@ -170,11 +170,11 @@ public final class BoitesEvenementsGeneriques {
                                 .evenementSuivant(corpsACorps)
                                 .build())
                         .build(),
-                EvtMission.builder(corpsACorps, "Corps \u00e0 corps")
-                        .introduction("Les arrangeurs affrontent les bandits au corps \u00e0 corps.")
+                EvtMission.builder(corpsACorps, "Corps à corps")
+                        .introduction("Les arrangeurs affrontent les bandits au corps à corps.")
                         .test(new SimpleTest(Competence.ARMES_CORPS_A_CORPS, 0))
                         .succes(EffetReussite.builder()
-                                .texteSimple("Les bandits sont fauch\u00e9s par vos attaques et s'enfuient.")
+                                .texteSimple("Les bandits sont fauchés par vos attaques et s'enfuient.")
                                 .evenementSuivant(evenementEnCasDeReussite)
                                 .build())
                         .echec(EffetEchec.builder()

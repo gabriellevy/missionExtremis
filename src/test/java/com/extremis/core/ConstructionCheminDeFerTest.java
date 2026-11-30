@@ -28,11 +28,11 @@ class ConstructionCheminDeFerTest {
         assertThat(execution.advance(START.plus(Duration.ofDays(1)))).isTrue();
         assertThat(execution.isReussie()).isTrue();
         assertThat(textesDuJournal(execution))
-                .anyMatch(l -> l.contains("R\u00e9ussite : vous avez atteint l'objectif."));
+                .anyMatch(l -> l.contains("Réussite : vous avez atteint l'objectif."));
         assertThat(textesDuJournal(execution))
                 .anyMatch(l -> l.contains("Vous avez atteint le chantier."));
         assertThat(textesDuJournal(execution))
-                .anyMatch(l -> l.contains("Le chantier a \u00e9t\u00e9 men\u00e9 \u00e0 son terme."));
+                .anyMatch(l -> l.contains("Le chantier a été mené à son terme."));
         assertThat(agent.vitalite()).isEqualTo(10);
     }
 
@@ -47,10 +47,10 @@ class ConstructionCheminDeFerTest {
         assertThat(execution.advance(START.plus(Duration.ofDays(1)))).isTrue();
         assertThat(execution.isReussie()).isTrue();
         assertThat(textesDuJournal(execution))
-                .anyMatch(l -> l.contains("ont d\u00e9sert\u00e9"));
+                .anyMatch(l -> l.contains("ont déserté"));
         // les trois instances reutilisables de la boite "Travail epuisant" ont joue
         assertThat(textesDuJournal(execution).stream()
-                .filter(l -> l.contains("Travail termin\u00e9.")).count()).isEqualTo(3);
+                .filter(l -> l.contains("Travail terminé.")).count()).isEqualTo(3);
         assertThat(mission.evenementsParId()).containsKeys("travail-desertion-travail",
                 "travail-supplementaire-travail", "travail-travail");
     }
@@ -66,9 +66,9 @@ class ConstructionCheminDeFerTest {
         assertThat(execution.advance(START.plus(Duration.ofDays(1)))).isTrue();
         assertThat(execution.isReussie()).isTrue();
         assertThat(textesDuJournal(execution))
-                .anyMatch(l -> l.contains("vous perdez dans la for\u00eat glaciale"));
+                .anyMatch(l -> l.contains("vous perdez dans la forêt glaciale"));
         assertThat(textesDuJournal(execution))
-                .anyMatch(l -> l.contains("marche-periple sera baiss\u00e9e de 20"));
+                .anyMatch(l -> l.contains("marche-periple sera baissée de 20"));
     }
 
     @Test
@@ -83,9 +83,9 @@ class ConstructionCheminDeFerTest {
         assertThat(execution.advance(START.plus(Duration.ofDays(1)))).isTrue();
         assertThat(execution.isReussie()).isTrue();
         assertThat(textesDuJournal(execution))
-                .anyMatch(l -> l.contains("poss\u00e8de une arme de tir"));
+                .anyMatch(l -> l.contains("possède une arme de tir"));
         assertThat(textesDuJournal(execution))
-                .anyMatch(l -> l.contains("fauch\u00e9s par vos attaques"));
+                .anyMatch(l -> l.contains("fauchés par vos attaques"));
     }
 
     @Test
@@ -100,7 +100,7 @@ class ConstructionCheminDeFerTest {
         assertThat(execution.advance(START.plus(Duration.ofDays(1)))).isTrue();
         assertThat(execution.isReussie()).isTrue();
         assertThat(textesDuJournal(execution))
-                .anyMatch(l -> l.contains("prot\u00e9ger le consul"));
+                .anyMatch(l -> l.contains("protéger le consul"));
         assertThat(textesDuJournal(execution))
                 .anyMatch(l -> l.contains("subit 3D10 degats (6, vitalite restante : 4)"));
         assertThat(agent.vitalite()).isEqualTo(4);
@@ -139,7 +139,7 @@ class ConstructionCheminDeFerTest {
         assertThat(textesDuJournal(execution).stream()
                 .filter(l -> l.contains("tente le test de Endurance")).count()).isEqualTo(2);
         assertThat(textesDuJournal(execution))
-                .anyMatch(l -> l.contains("Bob tente le test de Endurance") && l.contains("\u00e9chec critique"));
+                .anyMatch(l -> l.contains("Bob tente le test de Endurance") && l.contains("échec critique"));
         // Bob seul subit les 5 degats de l'echec critique
         assertThat(bob.vitalite()).isEqualTo(5);
         assertThat(alice.vitalite()).isEqualTo(10);

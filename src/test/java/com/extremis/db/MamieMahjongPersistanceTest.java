@@ -39,14 +39,14 @@ class MamieMahjongPersistanceTest {
         assertThat(valeur(mamie, Competence.RICHESSE)).isEqualTo(-3);
         assertThat(valeur(mamie, Competence.VOLONTE)).isEqualTo(5);
         assertThat(mamie.getTraits()).extracting(CharacterTraitEntity::getName)
-                .containsExactly("Gourmand", "Cupide", "M\u00e9fiant");
+                .containsExactly("Gourmand", "Cupide", "Méfiant");
         assertThat(mamie.getVitaliteDepart()).isEqualTo(14);
         assertThat(mamie.getVitalite()).isEqualTo(14);
         assertThat(mamie.getSangFroidDepart()).isEqualTo(14);
         assertThat(mamie.getSangFroid()).isEqualTo(14);
         assertThat(mamie.getInventory()).extracting(CharacterItemEntity::getLabel)
                 .containsExactly("Bijoux de grande valeur",
-                        "Perruques de tous types avec \u00e9pingles \u00e0 cheveux de tous types");
+                        "Perruques de tous types avec épingles à cheveux de tous types");
         assertThat(repository.findAll()).noneMatch(c -> c.getName().equals("Odysseus"));
     }
 

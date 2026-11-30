@@ -29,7 +29,7 @@ class LuneSortsPersistanceTest {
     void luneEstSeedeeAvecSesTroisSorts() {
         CharacterEntity lune = repository.findById("seed-06").orElseThrow();
         assertThat(lune.getName()).isEqualTo("Lune");
-        assertThat(lune.getCoterie()).isEqualTo("F\u00e9riques");
+        assertThat(lune.getCoterie()).isEqualTo("Fériques");
         assertThat(lune.getCarriere()).isEqualTo("mendiante");
         assertThat(lune.getSkillBase()).isEqualTo(24);
         assertThat(lune.getSkills().stream()
@@ -43,17 +43,17 @@ class LuneSortsPersistanceTest {
         assertThat(lune.getSpecialites()).extracting(CharacterSpecialiteEntity::getNom)
                 .containsExactly("Tromperie + 10");
         assertThat(lune.getSorts()).extracting(CharacterSortEntity::getNom)
-                .containsExactly("Brise l\u00e9g\u00e8re", "Sons et silence", "Passe-muraille");
+                .containsExactly("Brise légère", "Sons et silence", "Passe-muraille");
     }
 
     @Test
     void lesSortsSurviventAuMappingEntiteModeleEntite() {
         CharacterEntity lune = repository.findById("seed-06").orElseThrow();
         Character core = EntityMapper.toCore(lune);
-        assertThat(core.sorts()).containsExactly("Brise l\u00e9g\u00e8re", "Sons et silence", "Passe-muraille");
+        assertThat(core.sorts()).containsExactly("Brise légère", "Sons et silence", "Passe-muraille");
 
         CharacterEntity rechargee = EntityMapper.toEntity(core, lune.getCoterie(), lune.getCarriere());
         List<String> sorts = rechargee.getSorts().stream().map(CharacterSortEntity::getNom).toList();
-        assertThat(sorts).containsExactly("Brise l\u00e9g\u00e8re", "Sons et silence", "Passe-muraille");
+        assertThat(sorts).containsExactly("Brise légère", "Sons et silence", "Passe-muraille");
     }
 }

@@ -32,7 +32,7 @@ class PasUnPaysPourLesVieuxTest {
         assertThat(execution.isReussie()).isTrue();
         assertThat(textesDuJournal(execution))
                 .anyMatch(l -> l.contains("Loreline se rend et l'argent du cartel est "
-                        + "r\u00e9cup\u00e9r\u00e9."));
+                        + "récupéré."));
         assertThat(textesDuJournal(execution))
                 .anyMatch(l -> l.contains("Les arrangeurs abattent Chigur."));
         assertThat(textesDuJournal(execution))
@@ -55,7 +55,7 @@ class PasUnPaysPourLesVieuxTest {
         assertThat(textesDuJournal(execution))
                 .anyMatch(l -> l.contains("Vous abattez le tueur Chigur."));
         assertThat(textesDuJournal(execution))
-                .anyMatch(l -> l.contains("Chigur et Loreline sont neutralis\u00e9s : victoire."));
+                .anyMatch(l -> l.contains("Chigur et Loreline sont neutralisés : victoire."));
         // reddition de Loreline : l'argent du cartel est restitue, pas garde
         assertThat(agent.inventory()).isEmpty();
     }
@@ -77,7 +77,7 @@ class PasUnPaysPourLesVieuxTest {
                 .anyMatch(l -> l.contains("Les arrangeurs abattent Loreline et s'emparent "
                         + "de l'argent du cartel."));
         assertThat(textesDuJournal(execution))
-                .anyMatch(l -> l.contains("Le tueur a surv\u00e9cu : les arrangeurs ont \u00e9chou\u00e9"));
+                .anyMatch(l -> l.contains("Le tueur a survécu : les arrangeurs ont échoué"));
         assertThat(cupide.inventory()).contains("L'argent du cartel (+10 Richesse)");
     }
 
@@ -95,7 +95,7 @@ class PasUnPaysPourLesVieuxTest {
         assertThat(execution.advance(START.plus(Duration.ofDays(1)))).isTrue();
         assertThat(execution.isReussie()).isTrue();
         assertThat(textesDuJournal(execution))
-                .anyMatch(l -> l.contains("Le tueur a rep\u00e9r\u00e9 les arrangeurs."));
+                .anyMatch(l -> l.contains("Le tueur a repéré les arrangeurs."));
         assertThat(textesDuJournal(execution))
                 .anyMatch(l -> l.contains("Les arrangeurs abattent Chigur."));
     }
@@ -116,7 +116,7 @@ class PasUnPaysPourLesVieuxTest {
         assertThat(execution.advance(START.plus(Duration.ofDays(2)))).isTrue();
         assertThat(textesDuJournal(execution))
                 .anyMatch(l -> l.contains("Celui qui rate son test de chance subit 3D10 "
-                        + "de d\u00e9g\u00e2ts."));
+                        + "de dégâts."));
         assertThat(textesDuJournal(execution).stream()
                 .filter(l -> l.contains("subit 3D10 degats")).count()).isEqualTo(2);
     }
@@ -134,8 +134,8 @@ class PasUnPaysPourLesVieuxTest {
         assertThat(execution.isFinished()).isTrue();
         assertThat(execution.isReussie()).isFalse();
         assertThat(textesDuJournal(execution))
-                .anyMatch(l -> l.contains("Plus rien \u00e0 faire : Chigur vous a \u00e9chapp\u00e9, "
-                        + "la mission \u00e9choue."));
+                .anyMatch(l -> l.contains("Plus rien à faire : Chigur vous a échappé, "
+                        + "la mission échoue."));
         assertThat(agent.inventory()).isEmpty();
     }
 

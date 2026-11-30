@@ -12,6 +12,7 @@ public enum Competence {
     CHANCE("Chance"),
     CHARME("Charme"),
     COMMANDEMENT("Commandement"),
+    CREDIT_SOCIAL("Crédit social"),
     DISCRETION("Discrétion"),
     ELOQUENCE("Éloquence"),
     ENDURANCE("Endurance"),
@@ -35,7 +36,7 @@ public enum Competence {
     TIR("Tir"),
     TROMPERIE("Tromperie"),
     VIGILANCE("Vigilance"),
-    VOLONTE("Volont\u00e9");
+    VOLONTE("Volonté");
 
     private final String label;
 
