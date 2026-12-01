@@ -152,14 +152,11 @@ public class CharacterSeeder implements ApplicationRunner {
                 new int[]{20, -13, -15, 5, -3, -5, 10, 8, 5, -3, -3, 20, 10},
                 new String[]{ViceEtVertu.SOCIABLE.vice(), ViceEtVertu.BIENVEILLANT.vice()}, 30);
         repository.findById("seed-13").ifPresent(c -> {
-            c.setDescription("Chigur est en théorie un enquêteur mais sa vraie passion est l'assassinat. "
-                    + "Il le pratique de manière opportuniste pour son plaisir de psychopathe, même s'il essaye "
-                    + "de se faire payer pour cela. Sa chance insolente et sa cruauté en font une inquiétante "
-                    + "incarnation de la mort qu'il vaudrait probablement mieux éliminer qu'employer, mais pour "
-                    + "une raison inconnue les routines prédictives affirment que son existence favorise l'équilibre "
-                    + "de la constitution. 36 ans, destin 5. Vécus : votre esprit a fini par être aussi sec que votre "
-                    + "corps sobre et pur, vous y perdez en imagination ; a communié avec les ancêtres achéroniens "
-                    + "en semi-vie.");
+            c.setDescription("Chigur est en théorie un enquêteur mais sa vraie passion est l’assassinat. Il le pratique de manière opportuniste "
+                    + "pour son plaisir de psychopathe, même si il essaye de se faire payer pour cela. Sa chance insolente et sa cruauté en font une "
+                    + "inquiétante incarnation de la mort qu’il vaudrait probablement mieux éliminer qu’employer, mais pour une raison inconnue les "
+                    + "routines prédictives affirment que son existence favorise l’équilibre de la constitution. Donc il est malheureusement là pour "
+                    + "rester.");
             c.setVitaliteDepart(17);
             c.setVitalite(17);
             c.setSangFroidDepart(19);
@@ -405,10 +402,6 @@ public class CharacterSeeder implements ApplicationRunner {
         genereJeanTrenton();
         genereChigur();
         log.info("Catalogue de personnages initialise : {} personnages", repository.count());
-    }
-
-    private void seed(String id, String name, String coterie, String carriere, Competence[] skills, int[] values, String[] traits) {
-        seed(id, name, coterie, carriere, skills, values, traits, com.extremis.core.Character.DEFAULT_SKILL_BASE);
     }
 
     private void seed(String id, String name, String coterie, String carriere, Competence[] skills, int[] values, String[] traits,
