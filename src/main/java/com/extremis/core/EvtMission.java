@@ -30,6 +30,7 @@ public final class EvtMission {
     private final Integer coutSangFroidTesteur;
     private final Predicate<Character> testeurFiltre;
     private final List<Branche> branches;
+    private final List<BrancheEtat> branchesEtat;
 
     /**
      * Degats aleatoires expreses en des (par exemple 2D10 de vitalite).
