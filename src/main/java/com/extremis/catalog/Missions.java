@@ -989,9 +989,9 @@ public final class Missions {
                                         (equipe, etat) -> etat
                                                 .ajustement("revelation-de-la-source") > 0,
                                         "revelation-de-la-source")
-                                .branche("Aucune piste : les arrangeurs ne parviennent pas "
+                                .brancheEtat("Aucune piste : les arrangeurs ne parviennent pas "
                                                 + "\u00e0 comprendre ce qui se passe.",
-                                        equipe -> true,
+                                        (equipe, etat) -> true,
                                         "enquete-au-point-mort")
                                 .build(),
                         EvtMission.builder("revelation-de-la-source", "R\u00e9v\u00e9lation de la source")

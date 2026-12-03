@@ -48,7 +48,10 @@ public final class EvtMission {
      * Un evenement de branchement dependant de l'etat de la mission
      * (wiki, page "Missions") : la premiere branche dont la condition,
      * qui peut lire les ajustements de difficulte accumules, designe
-     * l'evenement suivant.
+     * l'evenement suivant. Les branches d'etat sont evaluees apres les
+     * branches simples : un evenement qui melange les deux ne doit donc
+     * pas avoir de branche simple toujours vraie, qui court-circuiterait
+     * ses branches d'etat.
      */
     public record BrancheEtat(String texte,
                               BiPredicate<List<Character>, ResolveurDEvenement.EtatMission> condition,
