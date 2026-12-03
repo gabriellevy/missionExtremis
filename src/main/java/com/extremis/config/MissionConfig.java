@@ -29,4 +29,9 @@ public class MissionConfig {
     public Mission congresKomsomolHouleux() {
         return Missions.congresKomsomolHouleux();
     }
+
+    @Bean
+    public Mission dysfonctionnementAuMoratorium() {
+        return Missions.dysfonctionnementAuMoratorium();
+    }
 }

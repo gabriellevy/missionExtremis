@@ -87,7 +87,7 @@ public final class ResolveurDEvenement {
                 journal.accept(new LigneJournal(evenement.effet()));
             }
             appliquerEffetsEquipe(evenement, equipe, journal);
-            Optional<String> branche = premiereBrancheRemplie(evenement, equipe, journal);
+            Optional<String> branche = premiereBrancheRemplie(evenement, equipe, etat, journal);
             if (branche.isPresent()) {
                 return new ResultatEvenement(branche.get(), false);
             }
@@ -180,10 +180,20 @@ public final class ResolveurDEvenement {
     }
 
     private Optional<String> premiereBrancheRemplie(EvtMission evenement, List<Character> equipe,
+                                                    EtatMission etat,
                                                     Consumer<LigneJournal> journal) {
         for (EvtMission.Branche branche : evenement.branches()) {
             List<Character> actifs = equipe.stream().filter(Character::isActif).toList();
             if (branche.condition().test(actifs)) {
+                if (branche.texte() != null) {
+                    journal.accept(new LigneJournal(branche.texte()));
+                }
+                return Optional.of(branche.evenementSuivant());
+            }
+        }
+        for (EvtMission.BrancheEtat branche : evenement.branchesEtat()) {
+            List<Character> actifs = equipe.stream().filter(Character::isActif).toList();
+            if (branche.condition().test(actifs, etat)) {
                 if (branche.texte() != null) {
                     journal.accept(new LigneJournal(branche.texte()));
                 }

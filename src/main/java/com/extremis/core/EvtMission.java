@@ -4,6 +4,7 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 
 /**
@@ -29,6 +30,7 @@ public final class EvtMission {
     private final Integer coutSangFroidTesteur;
     private final Predicate<Character> testeurFiltre;
     private final List<Branche> branches;
+    private final List<BrancheEtat> branchesEtat;
 
     /**
      * Degats aleatoires expreses en des (par exemple 2D10 de vitalite).
@@ -41,6 +43,19 @@ public final class EvtMission {
      * est remplie designe l'evenement suivant.
      */
     public record Branche(String texte, Predicate<List<Character>> condition, String evenementSuivant) {}
+
+    /**
+     * Un evenement de branchement dependant de l'etat de la mission
+     * (wiki, page "Missions") : la premiere branche dont la condition,
+     * qui peut lire les ajustements de difficulte accumules, designe
+     * l'evenement suivant. Les branches d'etat sont evaluees apres les
+     * branches simples : un evenement qui melange les deux ne doit donc
+     * pas avoir de branche simple toujours vraie, qui court-circuiterait
+     * ses branches d'etat.
+     */
+    public record BrancheEtat(String texte,
+                              BiPredicate<List<Character>, ResolveurDEvenement.EtatMission> condition,
+                              String evenementSuivant) {}
 
     public record EffetReussite(
             String texteCritique,
@@ -213,6 +228,7 @@ public final class EvtMission {
         this.coutSangFroidTesteur = builder.coutSangFroidTesteur;
         this.testeurFiltre = builder.testeurFiltre;
         this.branches = List.copyOf(builder.branches);
+        this.branchesEtat = List.copyOf(builder.branchesEtat);
     }
 
     public String id() { return id; }
@@ -236,6 +252,7 @@ public final class EvtMission {
     public Optional<Integer> coutSangFroidTesteur() { return Optional.ofNullable(coutSangFroidTesteur); }
     public Optional<Predicate<Character>> testeurFiltre() { return Optional.ofNullable(testeurFiltre); }
     public List<Branche> branches() { return branches; }
+    public List<BrancheEtat> branchesEtat() { return branchesEtat; }
 
     public static Builder builder(String id, String titre) {
         return new Builder(id, titre);
@@ -256,6 +273,7 @@ public final class EvtMission {
         private Integer coutSangFroidTesteur;
         private Predicate<Character> testeurFiltre;
         private List<Branche> branches = new ArrayList<>();
+        private List<BrancheEtat> branchesEtat = new ArrayList<>();
 
         private Builder(String id, String titre) {
             this.id = id;
@@ -319,6 +337,13 @@ public final class EvtMission {
 
         public Builder branche(String texte, Predicate<List<Character>> condition, String evenementSuivant) {
             this.branches.add(new Branche(texte, condition, evenementSuivant));
+            return this;
+        }
+
+        public Builder brancheEtat(String texte,
+                                   BiPredicate<List<Character>, ResolveurDEvenement.EtatMission> condition,
+                                   String evenementSuivant) {
+            this.branchesEtat.add(new BrancheEtat(texte, condition, evenementSuivant));
             return this;
         }
 

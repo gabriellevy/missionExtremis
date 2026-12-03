@@ -827,6 +827,209 @@ public final class Missions {
                                 .build()));
     }
 
+    /**
+     * "Dysfonctionnement au moratorium" (wiki, page du meme nom) : les
+     * pensionnaires semi vivants du moratorium du pere Lachaise decedent
+     * prematurement sans pouvoir etre reanimes. Les arrangeurs
+     * interrogent le personnel (ragot aide), puis, selon les maitrises
+     * de l'equipe, communiquent avec les semi vivants (volonte),
+     * inspectent le materiel (electronique) et s'en remettent a leur
+     * intuition ; chaque reussite facilite le test final d'intelligence
+     * qui revele le vampire des lieux.
+     */
+    public static Mission dysfonctionnementAuMoratorium() {
+        return moratorium(DureesMissionMoratorium.normales());
+    }
+
+    public static Mission dysfonctionnementAuMoratoriumRapide() {
+        return moratorium(DureesMissionMoratorium.rapides());
+    }
+
+    /**
+     * Durees des evenements de la mission "Dysfonctionnement au
+     * moratorium", raccourcissables pour les tests rapides.
+     */
+    private record DureesMissionMoratorium(Duration interrogation, Duration communication,
+                                           Duration inspection, Duration intuition,
+                                           Duration revelation) {
+        static DureesMissionMoratorium normales() {
+            return new DureesMissionMoratorium(Duration.ofHours(5), Duration.ofHours(5),
+                    Duration.ofHours(5), Duration.ofHours(3), Duration.ofHours(3));
+        }
+
+        static DureesMissionMoratorium rapides() {
+            return new DureesMissionMoratorium(Duration.ofSeconds(1), Duration.ofSeconds(1),
+                    Duration.ofSeconds(1), Duration.ofSeconds(1), Duration.ofSeconds(1));
+        }
+    }
+
+    private static Mission moratorium(DureesMissionMoratorium d) {
+        return new Mission(
+                "dysfonctionnement-au-moratorium",
+                "Dysfonctionnement au moratorium",
+                "Le moratorium du p\u00e8re Lachaise est l\u2019endroit le plus hupp\u00e9 de la semi vie "
+                        + "de toute la Ville. Les morts les plus riches viennent y passer leur "
+                        + "semi vie. Mais r\u00e9cemment beaucoup de semi vivants y d\u00e9c\u00e8dent "
+                        + "pr\u00e9matur\u00e9ment sans plus pouvoir \u00eatre r\u00e9anim\u00e9s. "
+                        + "Il faut d\u00e9terminer la source de ce dysfonctionnement.",
+                Lieu.PARIS_20E,
+                List.of(Competence.RAGOT, Competence.VOLONTE, Competence.INTELLIGENCE,
+                        Competence.INTUITION),
+                List.of(
+                        EvtMission.builder("interrogation-du-personnel", "Interrogation du personnel")
+                                .introduction("Les arrangeurs interrogent le personnel du moratorium.")
+                                .duree(d.interrogation())
+                                .test(new TestAide(Competence.RAGOT, 0))
+                                .succes(EffetReussite.builder()
+                                        .texteSimple("Le personnel se confie : les d\u00e9c\u00e8s "
+                                                + "pr\u00e9matur\u00e9s ont commenc\u00e9 apr\u00e8s l\u2019arriv\u00e9e "
+                                                + "d\u2019un nouveau pensionnaire.")
+                                        .ajustementDifficulte(10, "revelation-de-la-source")
+                                        .evenementSuivant("choix-du-moyen-d-enquete")
+                                        .build())
+                                .echec(EffetEchec.builder()
+                                        .texteSimple("Le personnel, discret et bien pay\u00e9, "
+                                                + "ne laisse rien \u00e9chapper.")
+                                        .evenementSuivant("choix-du-moyen-d-enquete")
+                                        .build())
+                                .build(),
+                        EvtMission.builder("choix-du-moyen-d-enquete", "Choix du moyen d\u2019enqu\u00eate")
+                                .introduction("Les arrangeurs choisissent comment poursuivre "
+                                        + "l\u2019enqu\u00eate.")
+                                .duree(Duration.ZERO)
+                                .branche("Un arrangeur ma\u00eetrise la n\u00e9cromancie ou le "
+                                                + "mentalisme : il peut communiquer avec les "
+                                                + "semi vivants.",
+                                        equipe -> equipe.stream()
+                                                .anyMatch(Missions::saitCommuniquerAvecLesMorts),
+                                        "communication-avec-les-semi-vivants")
+                                .branche("Un arrangeur ma\u00eetrise l\u2019\u00e9lectronique : "
+                                                + "il peut inspecter le mat\u00e9riel.",
+                                        equipe -> equipe.stream()
+                                                .anyMatch(Missions::saitInspecterLeMateriel),
+                                        "inspection-du-materiel")
+                                .branche("Personne ne ma\u00eetrise de discipline utile : les "
+                                                + "arrangeurs s\u2019en remettent \u00e0 leur intuition.",
+                                        equipe -> true,
+                                        "intuition")
+                                .build(),
+                        EvtMission.builder("communication-avec-les-semi-vivants",
+                                "Communication avec les semi vivants")
+                                .introduction("L\u2019arrangeur tente d\u2019utiliser ses pouvoirs pour "
+                                        + "communiquer avec les semi vivants et comprendre ce qui "
+                                        + "leur arrive.")
+                                .duree(d.communication())
+                                .testeurFiltre(Missions::saitCommuniquerAvecLesMorts)
+                                .test(new SimpleTest(Competence.VOLONTE, 20))
+                                .succes(EffetReussite.builder()
+                                        .texteSimple("Les semi vivants \u00e9voquent une pr\u00e9sence "
+                                                + "qui tire leur semi vie vers le bas.")
+                                        .ajustementDifficulte(30, "revelation-de-la-source")
+                                        .evenementSuivant("choix-de-l-inspection")
+                                        .build())
+                                .echec(EffetEchec.builder()
+                                        .texteSimple("Les semi vivants restent muets : "
+                                                + "la communication \u00e9choue.")
+                                        .evenementSuivant("choix-de-l-inspection")
+                                        .build())
+                                .build(),
+                        EvtMission.builder("choix-de-l-inspection", "Choix de l\u2019inspection")
+                                .introduction("Les arrangeurs cherchent un autre moyen "
+                                        + "de faire avancer l\u2019enqu\u00eate.")
+                                .duree(Duration.ZERO)
+                                .branche("Un arrangeur ma\u00eetrise l\u2019\u00e9lectronique : "
+                                                + "il peut inspecter le mat\u00e9riel.",
+                                        equipe -> equipe.stream()
+                                                .anyMatch(Missions::saitInspecterLeMateriel),
+                                        "inspection-du-materiel")
+                                .branche("Les arrangeurs s\u2019en remettent \u00e0 leur intuition.",
+                                        equipe -> true,
+                                        "intuition")
+                                .build(),
+                        EvtMission.builder("inspection-du-materiel", "Inspection du mat\u00e9riel")
+                                .introduction("Votre arrangeur inspecte le mat\u00e9riel.")
+                                .duree(d.inspection())
+                                .testeurFiltre(Missions::saitInspecterLeMateriel)
+                                .test(new SimpleTest(Competence.INTELLIGENCE, 0))
+                                .succes(EffetReussite.builder()
+                                        .texteSimple("Le mat\u00e9riel du moratorium fonctionne "
+                                                + "parfaitement : le dysfonctionnement est "
+                                                + "d\u2019origine surnaturelle.")
+                                        .ajustementDifficulte(20, "revelation-de-la-source")
+                                        .evenementSuivant("intuition")
+                                        .build())
+                                .echec(EffetEchec.builder()
+                                        .texteSimple("Impossible de d\u00e9terminer si le mat\u00e9riel "
+                                                + "est en cause.")
+                                        .evenementSuivant("intuition")
+                                        .build())
+                                .build(),
+                        EvtMission.builder("intuition", "Intuition")
+                                .introduction("Les arrangeurs s\u2019en remettent \u00e0 leur intuition.")
+                                .duree(d.intuition())
+                                .test(new SimpleTest(Competence.INTUITION, 0))
+                                .succes(EffetReussite.builder()
+                                        .texteSimple("Quelque chose cloche chez un pensionnaire "
+                                                + "en particulier.")
+                                        .ajustementDifficulte(10, "revelation-de-la-source")
+                                        .evenementSuivant("revelation-de-la-source")
+                                        .build())
+                                .echec(EffetEchec.builder()
+                                        .texteSimple("Rien ne ressort de ces heures pass\u00e9es "
+                                                + "\u00e0 observer.")
+                                        .evenementSuivant("bilan-des-pistes")
+                                        .build())
+                                .build(),
+                        EvtMission.builder("bilan-des-pistes", "Bilan des pistes")
+                                .introduction("Les arrangeurs font le point sur ce qu\u2019ils "
+                                        + "ont appris.")
+                                .duree(Duration.ZERO)
+                                .brancheEtat("Au moins une piste a \u00e9t\u00e9 trouv\u00e9e : les "
+                                                + "arrangeurs peuvent recouper leurs informations.",
+                                        (equipe, etat) -> etat
+                                                .ajustement("revelation-de-la-source") > 0,
+                                        "revelation-de-la-source")
+                                .brancheEtat("Aucune piste : les arrangeurs ne parviennent pas "
+                                                + "\u00e0 comprendre ce qui se passe.",
+                                        (equipe, etat) -> true,
+                                        "enquete-au-point-mort")
+                                .build(),
+                        EvtMission.builder("revelation-de-la-source", "R\u00e9v\u00e9lation de la source")
+                                .introduction("Les arrangeurs recoupent leurs informations pour "
+                                        + "identifier la source du dysfonctionnement.")
+                                .duree(d.revelation())
+                                .test(new SimpleTest(Competence.INTELLIGENCE, 0))
+                                .succes(EffetReussite.builder()
+                                        .texteSimple("Il s\u2019agissait d\u2019un des pensionnaires "
+                                                + "en semi vie dou\u00e9 d\u2019une volont\u00e9 forte et de "
+                                                + "connaissances n\u00e9cromantiques qui vampirisait "
+                                                + "les autres pensionnaires.")
+                                        .evenementSuivant(null)
+                                        .build())
+                                .echec(EffetEchec.builder()
+                                        .texteSimple("Les arrangeurs ne parviennent pas "
+                                                + "\u00e0 recouper leurs informations.")
+                                        .evenementSuivant("enquete-au-point-mort")
+                                        .build())
+                                .build(),
+                        EvtMission.builder("enquete-au-point-mort", "Enqu\u00eate au point mort")
+                                .introduction("Les arrangeurs ne parviennent pas \u00e0 comprendre "
+                                        + "ce qui se passe.")
+                                .duree(Duration.ZERO)
+                                .effet("Les arrangeurs ne parviennent pas \u00e0 comprendre ce qui "
+                                        + "se passe : les d\u00e9c\u00e8s pr\u00e9matur\u00e9s continuent "
+                                        + "au moratorium.")
+                                .build()));
+    }
+
+    private static boolean saitCommuniquerAvecLesMorts(Character personnage) {
+        return aLaMaitrise(personnage, "n\u00e9cromancie") || aLaMaitrise(personnage, "mental");
+    }
+
+    private static boolean saitInspecterLeMateriel(Character personnage) {
+        return aLaMaitrise(personnage, "\u00e9lectronique");
+    }
+
     private static boolean aLaSpecialite(Character personnage, String prefixe) {
         return personnage.specialites().stream()
                 .anyMatch(s -> s.toLowerCase().startsWith(prefixe));
