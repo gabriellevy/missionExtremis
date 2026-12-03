@@ -850,15 +850,16 @@ public final class Missions {
      * moratorium", raccourcissables pour les tests rapides.
      */
     private record DureesMissionMoratorium(Duration interrogation, Duration communication,
-                                           Duration inspection, Duration intuition) {
+                                           Duration inspection, Duration intuition,
+                                           Duration revelation) {
         static DureesMissionMoratorium normales() {
             return new DureesMissionMoratorium(Duration.ofHours(5), Duration.ofHours(5),
-                    Duration.ofHours(5), Duration.ofHours(3));
+                    Duration.ofHours(5), Duration.ofHours(3), Duration.ofHours(3));
         }
 
         static DureesMissionMoratorium rapides() {
             return new DureesMissionMoratorium(Duration.ofSeconds(1), Duration.ofSeconds(1),
-                    Duration.ofSeconds(1), Duration.ofSeconds(1));
+                    Duration.ofSeconds(1), Duration.ofSeconds(1), Duration.ofSeconds(1));
         }
     }
 
@@ -996,7 +997,7 @@ public final class Missions {
                         EvtMission.builder("revelation-de-la-source", "R\u00e9v\u00e9lation de la source")
                                 .introduction("Les arrangeurs recoupent leurs informations pour "
                                         + "identifier la source du dysfonctionnement.")
-                                .duree(Duration.ZERO)
+                                .duree(d.revelation())
                                 .test(new SimpleTest(Competence.INTELLIGENCE, 0))
                                 .succes(EffetReussite.builder()
                                         .texteSimple("Il s\u2019agissait d\u2019un des pensionnaires "

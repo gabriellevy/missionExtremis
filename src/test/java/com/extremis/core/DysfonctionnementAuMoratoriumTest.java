@@ -35,6 +35,9 @@ class DysfonctionnementAuMoratoriumTest {
                         + "revelation-de-la-source sera baiss\u00e9e de 10."));
         assertThat(textesDuJournal(execution))
                 .anyMatch(l -> l.contains("(cible 100 sur D100)"));
+        // le jet du test final apparait dans les logs du journal
+        assertThat(execution.logLines())
+                .anyMatch(l -> l.aUnJet() && l.texte().contains("(cible 100 sur D100)"));
         assertThat(textesDuJournal(execution))
                 .anyMatch(l -> l.contains("vampirisait les autres pensionnaires"));
     }
@@ -57,6 +60,8 @@ class DysfonctionnementAuMoratoriumTest {
                 .anyMatch(l -> l.contains("Au moins une piste a \u00e9t\u00e9 trouv\u00e9e"));
         assertThat(textesDuJournal(execution))
                 .anyMatch(l -> l.contains("(cible 110 sur D100)"));
+        assertThat(execution.logLines())
+                .anyMatch(l -> l.aUnJet() && l.texte().contains("(cible 110 sur D100)"));
     }
 
     @Test
