@@ -319,7 +319,8 @@ public final class ResolveurDEvenement {
                 journal.accept(new LigneJournal("La difficulté du test de l'événement " + cible
                         + " sera baissée de " + Math.abs(echec.ajustementDifficulte()) + "."));
             }
-            suivant = echec.evenementSuivant();
+            suivant = resultat == ResultatTest.ECHEC_CRITIQUE && echec.evenementSuivantCritique() != null
+                    ? echec.evenementSuivantCritique() : echec.evenementSuivant();
         }
         return new ResultatEvenement(suivant, false);
     }
@@ -353,7 +354,17 @@ public final class ResolveurDEvenement {
                     journal.accept(new LigneJournal(joueur.name() + " succombe."));
                 }
             }
-            if (echec.degatsAleatoires() != null) {
+            if (resultat == ResultatTest.ECHEC_CRITIQUE && echec.degatsAleatoiresCritique() != null) {
+                int total = lancerDes(echec.degatsAleatoiresCritique());
+                joueur.applyDamage(total);
+                journal.accept(new LigneJournal(joueur.name() + " subit "
+                        + echec.degatsAleatoiresCritique().nombreDeDes()
+                        + "D" + echec.degatsAleatoiresCritique().faces()
+                        + " degats (" + total + ", vitalite restante : " + joueur.vitalite() + ")."));
+                if (!joueur.isAlive()) {
+                    journal.accept(new LigneJournal(joueur.name() + " succombe."));
+                }
+            } else if (echec.degatsAleatoires() != null) {
                 int total = lancerDes(echec.degatsAleatoires());
                 joueur.applyDamage(total);
                 journal.accept(new LigneJournal(joueur.name() + " subit " + echec.degatsAleatoires().nombreDeDes()
