@@ -34,4 +34,9 @@ public class MissionConfig {
     public Mission dysfonctionnementAuMoratorium() {
         return Missions.dysfonctionnementAuMoratorium();
     }
+
+    @Bean
+    public Mission rechercheDeChampignonsTonsegs() {
+        return Missions.rechercheDeChampignonsTonsegs();
+    }
 }

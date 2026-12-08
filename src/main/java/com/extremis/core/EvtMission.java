@@ -126,12 +126,14 @@ public final class EvtMission {
             Integer degats,
             Integer degatsCritique,
             DesDegats degatsAleatoires,
+            DesDegats degatsAleatoiresCritique,
             DesDegats degatsAleatoiresMembreAuHasard,
             Integer perteSangFroid,
             boolean exclureJoueur,
             Integer ajustementDifficulte,
             String evenementAjuste,
-            String evenementSuivant) {
+            String evenementSuivant,
+            String evenementSuivantCritique) {
 
         public static Builder builder() {
             return new Builder();
@@ -143,12 +145,14 @@ public final class EvtMission {
             private Integer degats;
             private Integer degatsCritique;
             private DesDegats degatsAleatoires;
+            private DesDegats degatsAleatoiresCritique;
             private DesDegats degatsAleatoiresMembreAuHasard;
             private Integer perteSangFroid;
             private boolean exclureJoueur;
             private Integer ajustementDifficulte;
             private String evenementAjuste;
             private String evenementSuivant;
+            private String evenementSuivantCritique;
 
             public Builder texteSimple(String texte) {
                 this.texteSimple = texte;
@@ -172,6 +176,11 @@ public final class EvtMission {
 
             public Builder degatsAleatoires(int nombreDeDes, int faces) {
                 this.degatsAleatoires = new DesDegats(nombreDeDes, faces);
+                return this;
+            }
+
+            public Builder degatsAleatoiresCritique(int nombreDeDes, int faces) {
+                this.degatsAleatoiresCritique = new DesDegats(nombreDeDes, faces);
                 return this;
             }
 
@@ -200,6 +209,17 @@ public final class EvtMission {
                 return this;
             }
 
+            /**
+             * Evenement suivant specifique a l'echec critique (par
+             * exemple un "E+" vers une boite d'evenements generiques) ;
+             * sans cet appel, l'echec critique suit le meme chemin
+             * que l'echec simple.
+             */
+            public Builder evenementSuivantCritique(String id) {
+                this.evenementSuivantCritique = id;
+                return this;
+            }
+
             public Builder evenementAjuste(String id) {
                 this.evenementAjuste = id;
                 return this;
@@ -207,8 +227,8 @@ public final class EvtMission {
 
             public EffetEchec build() {
                 return new EffetEchec(texteSimple, texteCritique, degats, degatsCritique, degatsAleatoires,
-                        degatsAleatoiresMembreAuHasard, perteSangFroid, exclureJoueur, ajustementDifficulte,
-                        evenementAjuste, evenementSuivant);
+                        degatsAleatoiresCritique, degatsAleatoiresMembreAuHasard, perteSangFroid, exclureJoueur,
+                        ajustementDifficulte, evenementAjuste, evenementSuivant, evenementSuivantCritique);
             }
         }
     }

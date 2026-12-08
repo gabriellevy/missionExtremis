@@ -55,7 +55,13 @@ public enum Lieu {
     ANTONY("Antony", 48.7527, 2.5194),
     CLAMART("Clamart", 48.7997, 2.2667),
     SARCELLES("Sarcelles", 48.9730, 2.3780),
-    UKRAINE("Ukraine", 50.4501, 30.5234);
+    UKRAINE("Ukraine", 50.4501, 30.5234),
+    SAMOIS_SUR_SEINE("Samois-sur-Seine", 48.4439, 2.7399,
+            Aspect.SOMBRE, Aspect.HUMIDE, Aspect.ROCHEUX, Aspect.BORD_RIVIERE),
+    LA_FERTE_SOUS_JOUARRE("La Ferté-sous-Jouarre", 48.9527, 3.1320,
+            Aspect.SOMBRE, Aspect.HUMIDE, Aspect.ROCHEUX, Aspect.BORD_RIVIERE),
+    CHATEAU_THIERRY("Château-Thierry", 49.0392, 3.3998,
+            Aspect.SOMBRE, Aspect.HUMIDE, Aspect.ROCHEUX, Aspect.BORD_RIVIERE);
 
     /** Longitude par défaut de la vue initiale : Notre-Dame de Paris. */
     public static final double CARTE_LONGITUDE_CENTRE = 2.3522;
@@ -66,16 +72,41 @@ public enum Lieu {
     public static final int ZOOM_PAS_LEGER = 1;
     public static final int ZOOM_PAS_FORTE = 10;
 
+    /**
+     * Aspects d'un lieu (wiki, pages "Missions") : la description
+     * d'une mission peut exiger un lieu sombre et humide, montagneux
+     * ou rocheux, au bord d'une rivière... Chaque lieu porte les
+     * aspects qui correspondent à sa géographie.
+     */
+    public enum Aspect {
+        SOMBRE,
+        HUMIDE,
+        MONTAGNEUX,
+        ROCHEUX,
+        BORD_RIVIERE
+    }
+
     private static final Lieu[] TOUS = values();
 
     private final String label;
     private final double latitude;
     private final double longitude;
+    private final java.util.Set<Aspect> aspects;
 
-    Lieu(String label, double latitude, double longitude) {
+    Lieu(String label, double latitude, double longitude, Aspect... aspects) {
         this.label = label;
         this.latitude = latitude;
         this.longitude = longitude;
+        this.aspects = java.util.Set.of(aspects);
+    }
+
+    /**
+     * Vrai si le lieu correspond à tous les aspects donnes : utilisé
+     * pour choisir au hasard le lieu d'une mission parmi ceux qui
+     * correspondent à sa description.
+     */
+    public boolean correspond(Aspect... recherches) {
+        return aspects.containsAll(java.util.List.of(recherches));
     }
 
     public String label() {
@@ -95,5 +126,20 @@ public enum Lieu {
     /** Tire un lieu au hasard parmi tous les lieux du jeu. */
     public static Lieu auHasard() {
         return TOUS[ThreadLocalRandom.current().nextInt(TOUS.length)];
+    }
+
+    /**
+     * Tire au hasard un lieu correspondant a la description donnee
+     * (par exemple "un lieu sombre et humide : un lieu montagneux ou
+     * rocheux au bord d'une rivière").
+     *
+     * @throws IllegalArgumentException si aucun lieu ne correspond
+     */
+    public static Lieu auHasard(java.util.function.Predicate<Lieu> description) {
+        Lieu[] correspondants = java.util.Arrays.stream(TOUS).filter(description::test).toArray(Lieu[]::new);
+        if (correspondants.length == 0) {
+            throw new IllegalArgumentException("Aucun lieu ne correspond a la description");
+        }
+        return correspondants[ThreadLocalRandom.current().nextInt(correspondants.length)];
     }
 }

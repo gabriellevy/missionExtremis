@@ -12,6 +12,7 @@ import com.extremis.core.Mission;
 import com.extremis.core.EvtMission;
 import com.extremis.core.SimpleTest;
 import com.extremis.core.TestAide;
+import com.extremis.core.TestAideMaitrise;
 import com.extremis.core.EvtMission.EffetEchec;
 import com.extremis.core.EvtMission.EffetReussite;
 
@@ -1020,6 +1021,141 @@ public final class Missions {
                                         + "se passe : les d\u00e9c\u00e8s pr\u00e9matur\u00e9s continuent "
                                         + "au moratorium.")
                                 .build()));
+    }
+
+    /**
+     * "Recherche de champignons tonsegs" (wiki, page du même nom) : des
+     * champignons très rares et incultivables, nécessaires à la recherche
+     * botanique, sont signalés par rumeurs dans un lieu sombre et humide,
+     * montagneux ou rocheux au bord d'une rivière, tiré au hasard parmi
+     * les lieux correspondant à cette description. Le trajet est un test
+     * de périple (boîte "Marche épuisante" en cas d'échec critique), la
+     * recherche un test de perception aidé (+20 par arrangeur ayant la
+     * maîtrise botaniste), dont l'échec critique empoisonne l'équipe.
+     */
+    public static Mission rechercheDeChampignonsTonsegs() {
+        return tonsegs(DureesMissionTonsegs.normales());
+    }
+
+    public static Mission rechercheDeChampignonsTonsegsRapide() {
+        return tonsegs(DureesMissionTonsegs.rapides());
+    }
+
+    /**
+     * Durées des événements de la mission "Recherche de champignons
+     * tonsegs", raccourcissables pour les tests rapides.
+     */
+    private record DureesMissionTonsegs(Duration trajet, Duration retard, Duration recherche,
+                                         Duration empoisonnement) {
+        static DureesMissionTonsegs normales() {
+            return new DureesMissionTonsegs(Duration.ofHours(18), Duration.ofHours(12),
+                    Duration.ofHours(30), Duration.ofHours(2));
+        }
+
+        static DureesMissionTonsegs rapides() {
+            return new DureesMissionTonsegs(Duration.ofSeconds(1), Duration.ofSeconds(1),
+                    Duration.ofSeconds(1), Duration.ofSeconds(1));
+        }
+    }
+
+    private static Mission tonsegs(DureesMissionTonsegs d) {
+        Boite marche = BoitesEvenementsGeneriques.marcheEpuisante("tonsegs-marche",
+                "retard-incompetence");
+
+        List<EvtMission> evenements = new ArrayList<>();
+        evenements.add(EvtMission.builder("trajet-vers-les-cavernes", "Le trajet jusqu'aux cavernes")
+                .introduction("Le trajet jusqu'aux cavernes est long.")
+                .duree(d.trajet())
+                .test(new SimpleTest(Competence.PERIPLE, 0))
+                .succes(EffetReussite.builder()
+                        .texteSimple("Vous mettez le cap sur les cavernes sans encombre.")
+                        .evenementSuivant("recherche-des-tonsegs")
+                        .build())
+                .echec(EffetEchec.builder()
+                        .texteSimple("Votre incompétence vous retarde beaucoup.")
+                        .texteCritique("Votre incompétence vous retarde tellement que "
+                                + "l'équipe s'égare complètement.")
+                        .evenementSuivant("retard-incompetence")
+                        .evenementSuivantCritique(marche.entree())
+                        .build())
+                .build());
+        evenements.addAll(marche.evenements());
+        evenements.add(EvtMission.builder("retard-incompetence", "Retard")
+                .introduction("Votre incompétence vous retarde beaucoup.")
+                .duree(d.retard())
+                .succes(EffetReussite.builder()
+                        .evenementSuivant("recherche-des-tonsegs")
+                        .build())
+                .build());
+        evenements.add(EvtMission.builder("recherche-des-tonsegs", "Recherche des champignons")
+                .introduction("Vous vous mettez à la recherche des champignons.")
+                .duree(d.recherche())
+                .test(new TestAideMaitrise(Competence.PERCEPTION, -10, "botaniste", 20))
+                .succes(EffetReussite.builder()
+                        .texteSimple("Les arrangeurs ont trouvé suffisamment de champignons "
+                                + "tonsegs pour reprendre les recherches.")
+                        .texteCritique("Les arrangeurs trouvent de nombreuses plantes utiles "
+                                + "dont ils tirent un bon prix (+1 Richesse chacun) et "
+                                + "suffisamment de champignons tonsegs pour reprendre "
+                                + "les recherches.")
+                        .evenementSuivant("victoire")
+                        .build())
+                .echec(EffetEchec.builder()
+                        .texteSimple("Vous ne trouvez rien, c'est un échec complet.")
+                        .evenementSuivant("defaite")
+                        .texteCritique("Non seulement les arrangeurs ne trouvent pas les "
+                                + "tonsegs, mais en plus ils s'empoisonnent avec "
+                                + "d'autres champignons qu'ils ont cru comestibles.")
+                        .evenementSuivantCritique("empoisonnement")
+                        .build())
+                .build());
+        evenements.add(EvtMission.builder("empoisonnement", "Empoisonnement")
+                .introduction("Les arrangeurs se sont empoisonnés avec des champignons "
+                        + "qu'ils croyaient comestibles.")
+                .duree(d.empoisonnement())
+                .test(new SimpleTest(Competence.ENDURANCE, 0))
+                .testPourTous()
+                .succes(EffetReussite.builder()
+                        .texteSimple("Cet arrangeur résiste au poison.")
+                        .evenementSuivant("defaite")
+                        .build())
+                .echec(EffetEchec.builder()
+                        .texteSimple("Le poison affaiblit cet arrangeur : il subit 1D6 "
+                                + "de vitalité.")
+                        .texteCritique("Le poison ravage cet arrangeur : il subit 3D6 "
+                                + "de vitalité.")
+                        .degatsAleatoires(1, 6)
+                        .degatsAleatoiresCritique(3, 6)
+                        .evenementSuivant("defaite")
+                        .build())
+                .build());
+        evenements.add(EvtMission.builder("victoire", "Victoire")
+                .introduction("Les champignons tonsegs ont été trouvés.")
+                .effet("Les arrangeurs ont trouvé suffisamment de champignons tonsegs "
+                        + "pour reprendre les recherches.")
+                .succes(EffetReussite.builder()
+                        .evenementSuivant(null)
+                        .build())
+                .build());
+        evenements.add(EvtMission.builder("defaite", "Défaite")
+                .introduction("Vous ne trouvez rien, c'est un échec complet.")
+                .duree(Duration.ZERO)
+                .effet("Vous ne trouvez rien, c'est un échec complet.")
+                .build());
+
+        return new Mission(
+                "recherche-de-champignons-tonsegs",
+                "Recherche de champignons tonsegs",
+                "Pour la recherche botanique et l'optimisation du rendement agricole "
+                        + "nous avons besoin de champignons très rares appelés tonsegs "
+                        + "qui sont incultivables et très difficiles à trouver. Des rumeurs "
+                        + "en signalent la présence. Allez à leur recherche.",
+                Lieu.auHasard(lieu -> lieu.correspond(Lieu.Aspect.SOMBRE, Lieu.Aspect.HUMIDE,
+                        Lieu.Aspect.BORD_RIVIERE)
+                        && (lieu.correspond(Lieu.Aspect.MONTAGNEUX)
+                        || lieu.correspond(Lieu.Aspect.ROCHEUX))),
+                List.of(Competence.PERIPLE, Competence.PERCEPTION, Competence.ENDURANCE),
+                evenements);
     }
 
     private static boolean saitCommuniquerAvecLesMorts(Character personnage) {
