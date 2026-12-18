@@ -30,7 +30,8 @@ class MissionExecutionTest {
     @Test
     void unTestNeSAfficheQuApresLaDureeDeLEvenement() {
         Mission mission = Missions.rumeursDePossessionDemoniaque();
-        MissionExecution execution = MissionExecution.start(mission, List.of(agent()), ALWAYS_HIGH, START);
+        RandomSource deEchecSimple = () -> 91;
+        MissionExecution execution = MissionExecution.start(mission, List.of(agent()), deEchecSimple, START);
 
         assertThat(execution.advance(START.plus(Duration.ofHours(6)).minusSeconds(1))).isFalse();
         assertThat(textesDuJournal(execution)).noneMatch(l -> l.contains("tente le test de Ragot"));
@@ -75,13 +76,13 @@ class MissionExecutionTest {
 
     @Test
     void lechecSimpleRecommenceLaBoucleSansExclusion() {
-        // cible 30 : un seul jet a 40 (echec simple, pas d'exclusion)
+        // cible 50 : un seul jet a 51 (echec simple, pas d'exclusion)
         RandomSource deUnique = new RandomSource() {
             private boolean joue = false;
             @Override
             public int roll() {
-                if (!joue) { joue = true; return 60; }
-                return 1;
+                if (!joue) { joue = true; return 51; }
+                return 11;
             }
         };
         Character menteur = new Character("a", "Alice").withSkill(Competence.RAGOT, 0);
@@ -98,7 +99,7 @@ class MissionExecutionTest {
         assertThat(textesDuJournal(execution))
                 .filteredOn(l -> l.contains("=== Recherche du cas ==="))
                 .hasSize(2);
-        // deuxieme passage : le de de 1 reussit, la boucle s'arrete
+        // deuxieme passage : le de de 11 reussit, la boucle s'arrete
         execution.advance(START.plus(Duration.ofSeconds(2)));
         assertThat(execution.evenementCourant()).isEqualTo("convaincre-la-famille");
         assertThat(textesDuJournal(execution))

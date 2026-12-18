@@ -83,7 +83,8 @@ class RumeursPossessionTest {
 
     @Test
     void lechecDuMeurtreInflige2D10EtTermineLaMissionEnEchec() {
-        Character cruel = agent().withTrait(new Trait("Cruel", Set.of()));
+        Character cruel = agent().withSkill(Competence.DISCRETION, 40)
+                .withTrait(new Trait("Cruel", Set.of()));
         // les deux premiers tests reussissent, la discretion du meurtre echoue
         RandomSource des = new RandomSource() {
             private int jets = 0;
