@@ -144,8 +144,10 @@ public final class ResolveurDEvenement {
     private static String libelle(ResultatTest resultat) {
         return switch (resultat) {
             case REUSSITE_CRITIQUE -> "une réussite critique";
+            case REUSSITE_MAJEURE -> "une réussite majeure";
             case REUSSITE -> "une réussite";
             case ECHEC -> "un échec";
+            case ECHEC_MAJEUR -> "un échec majeur";
             case ECHEC_CRITIQUE -> "un échec critique";
         };
     }

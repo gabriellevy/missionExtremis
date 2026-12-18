@@ -79,7 +79,7 @@ class RechercheChampignonsTonsegsTest {
         // le périple réussit, la perception (cible 70) échoue simplement
         Mission mission = Missions.rechercheDeChampignonsTonsegsRapide();
         MissionExecution execution = MissionExecution.start(mission,
-                List.of(agent), script(1, 100), START);
+                List.of(agent), script(11, 71), START);
 
         assertThat(execution.advance(START.plus(Duration.ofDays(1)))).isTrue();
         assertThat(execution.isFinished()).isTrue();

@@ -38,27 +38,65 @@ class MissionRunnerTest {
         assertThat(prodige.skillTarget(Competence.DISCRETION)).isEqualTo(50);
         SimpleTest test = new SimpleTest(Competence.DISCRETION, 0);
         assertThat(test.attempt(prodige, () -> 49)).isEqualTo(ResultatTest.REUSSITE);
-        assertThat(test.attempt(prodige, () -> 50)).isEqualTo(ResultatTest.ECHEC);
+        assertThat(test.attempt(prodige, () -> 50)).isEqualTo(ResultatTest.REUSSITE_CRITIQUE);
         assertThat(test.attempt(prodige, () -> 51)).isEqualTo(ResultatTest.ECHEC);
     }
 
     @Test
-    void lesMargesCritiquesSontDetectees() {
-        // Brigandyne : qualite de reussite = cible - de, gravite de l'echec
-        // = de - cible ; critique a partir de 50 (echec retentissant 50+)
-        // cible 50 : reussite critique si de <= 0 (impossible ici), echec
-        // critique si de >= 100
+    void lesReussitesMajeuresEtCritiquesSuiventLeWiki() {
         Character agent = new Character("a", "Alice").withSkillBase(50);
         SimpleTest test = new SimpleTest(Competence.TIR, 0);
-        assertThat(test.attempt(agent, () -> 1)).isEqualTo(ResultatTest.REUSSITE);
+        assertThat(test.attempt(agent, () -> 1)).isEqualTo(ResultatTest.REUSSITE_MAJEURE);
+        assertThat(test.attempt(agent, () -> 9)).isEqualTo(ResultatTest.REUSSITE_MAJEURE);
+        assertThat(test.attempt(agent, () -> 10)).isEqualTo(ResultatTest.REUSSITE_CRITIQUE);
+        assertThat(test.attempt(agent, () -> 11)).isEqualTo(ResultatTest.REUSSITE);
         assertThat(test.attempt(agent, () -> 49)).isEqualTo(ResultatTest.REUSSITE);
+        assertThat(test.attempt(agent, () -> 50)).isEqualTo(ResultatTest.REUSSITE_CRITIQUE);
+    }
+
+    @Test
+    void laReussiteMajeureEstInterditeSousUneCibleDe20() {
+        SimpleTest test = new SimpleTest(Competence.TIR, 0);
+        Character agent = new Character("a", "Alice").withSkillBase(19);
+        assertThat(test.attempt(agent, () -> 1)).isEqualTo(ResultatTest.REUSSITE);
+        assertThat(test.attempt(agent, () -> 9)).isEqualTo(ResultatTest.REUSSITE);
+        assertThat(test.attempt(agent, () -> 10)).isEqualTo(ResultatTest.REUSSITE_CRITIQUE);
+        Character competent = new Character("c", "Compétent").withSkillBase(20);
+        assertThat(test.attempt(competent, () -> 1)).isEqualTo(ResultatTest.REUSSITE_MAJEURE);
+    }
+
+    @Test
+    void lesEchecsMajeursEtCritiquesSuiventLeWiki() {
+        Character agent = new Character("a", "Alice").withSkillBase(50);
+        SimpleTest test = new SimpleTest(Competence.TIR, 0);
         assertThat(test.attempt(agent, () -> 51)).isEqualTo(ResultatTest.ECHEC);
+        assertThat(test.attempt(agent, () -> 90)).isEqualTo(ResultatTest.ECHEC_CRITIQUE);
+        assertThat(test.attempt(agent, () -> 91)).isEqualTo(ResultatTest.ECHEC_MAJEUR);
+        assertThat(test.attempt(agent, () -> 99)).isEqualTo(ResultatTest.ECHEC_MAJEUR);
+        assertThat(test.attempt(agent, () -> 100)).isEqualTo(ResultatTest.ECHEC_CRITIQUE);
+    }
+
+    @Test
+    void lechecMajeurEstInterditAPartirDUneCibleDe80() {
+        SimpleTest test = new SimpleTest(Competence.TIR, 0);
+        Character agent = new Character("a", "Alice").withSkillBase(80);
+        assertThat(test.attempt(agent, () -> 91)).isEqualTo(ResultatTest.ECHEC);
         assertThat(test.attempt(agent, () -> 99)).isEqualTo(ResultatTest.ECHEC);
         assertThat(test.attempt(agent, () -> 100)).isEqualTo(ResultatTest.ECHEC_CRITIQUE);
-        // avec une cible de 80 la reussite critique devient possible
-        Character prodige = new Character("p", "Prodige").withSkillBase(80);
-        assertThat(test.attempt(prodige, () -> 30)).isEqualTo(ResultatTest.REUSSITE_CRITIQUE);
-        assertThat(test.attempt(prodige, () -> 31)).isEqualTo(ResultatTest.REUSSITE);
+        Character limite = new Character("l", "Limite").withSkillBase(79);
+        assertThat(test.attempt(limite, () -> 91)).isEqualTo(ResultatTest.ECHEC_MAJEUR);
+    }
+
+    @Test
+    void lesResultatsSuperieursRegroupentLesResultatsMajeursEtCritiques() {
+        assertThat(ResultatTest.REUSSITE_MAJEURE.estReussiteSuperieure()).isTrue();
+        assertThat(ResultatTest.REUSSITE_CRITIQUE.estReussiteSuperieure()).isTrue();
+        assertThat(ResultatTest.REUSSITE.estReussiteSuperieure()).isFalse();
+        assertThat(ResultatTest.ECHEC_MAJEUR.estEchecSuperieur()).isTrue();
+        assertThat(ResultatTest.ECHEC_CRITIQUE.estEchecSuperieur()).isTrue();
+        assertThat(ResultatTest.ECHEC.estEchecSuperieur()).isFalse();
+        assertThat(ResultatTest.REUSSITE_MAJEURE.estEchecSuperieur()).isFalse();
+        assertThat(ResultatTest.ECHEC_MAJEUR.estReussiteSuperieure()).isFalse();
     }
 
     @Test
@@ -66,7 +104,8 @@ class MissionRunnerTest {
         Character novice = new Character("n", "Novice");
         SimpleTest test = new SimpleTest(Competence.TIR, 0);
         assertThat(test.attempt(novice, () -> 29)).isEqualTo(ResultatTest.REUSSITE);
-        assertThat(test.attempt(novice, () -> 30)).isEqualTo(ResultatTest.ECHEC);
+        assertThat(test.attempt(novice, () -> 30)).isEqualTo(ResultatTest.REUSSITE_CRITIQUE);
+        assertThat(test.attempt(novice, () -> 31)).isEqualTo(ResultatTest.ECHEC);
     }
 
     @Test

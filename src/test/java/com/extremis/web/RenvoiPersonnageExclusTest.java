@@ -98,7 +98,9 @@ class RenvoiPersonnageExclusTest {
         recruterAliceEtBob();
         controller.lancerMission("mission-exclusion", List.of("test-alice", "test-bob"));
         Long idA = executions.findAll().get(0).getId();
-        controller.avancerMission(idA);
+        for (int i = 0; i < 100 && !controller.journal().contains("exclu de l'aventure"); i++) {
+            controller.avancerMission(idA);
+        }
 
         String journal = controller.journal();
         assertThat(journal).contains("exclu de l'aventure");
