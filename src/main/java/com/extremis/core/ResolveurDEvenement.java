@@ -9,6 +9,8 @@ import java.util.function.Predicate;
 
 import com.extremis.core.EvtMission.EffetEchec;
 import com.extremis.core.EvtMission.EffetReussite;
+import com.extremis.core.EvtMission.InitialisationCompteur;
+import com.extremis.core.EvtMission.RetraitCompteur;
 
 /**
  * Moteur de resolution des evenements de mission (wiki, page
@@ -34,6 +36,7 @@ public final class ResolveurDEvenement {
      */
     public static final class EtatMission {
         private final Map<String, Integer> ajustements = new LinkedHashMap<>();
+        private final Map<String, Integer> compteurs = new LinkedHashMap<>();
 
         public int ajustement(String evenementId) {
             return ajustements.getOrDefault(evenementId, 0);
@@ -52,6 +55,29 @@ public final class ResolveurDEvenement {
 
         public Map<String, Integer> snapshotAjustements() {
             return new LinkedHashMap<>(ajustements);
+        }
+
+        public int compteur(String nom) {
+            return compteurs.getOrDefault(nom, 0);
+        }
+
+        public void definirCompteur(String nom, int valeur) {
+            compteurs.put(nom, valeur);
+        }
+
+        public void retirerCompteur(String nom, int valeur) {
+            compteurs.put(nom, Math.max(0, compteur(nom) - valeur));
+        }
+
+        public void restaurerCompteurs(Map<String, Integer> valeurs) {
+            compteurs.clear();
+            if (valeurs != null) {
+                compteurs.putAll(valeurs);
+            }
+        }
+
+        public Map<String, Integer> snapshotCompteurs() {
+            return new LinkedHashMap<>(compteurs);
         }
     }
 
@@ -83,6 +109,8 @@ public final class ResolveurDEvenement {
                                               ResultatTest reussiteForcee) {
         Optional<SkillTest> testOpt = evenement.test();
         if (testOpt.isEmpty()) {
+            evenement.initialisationCompteur().ifPresent(initialisation ->
+                    initialiserCompteur(initialisation, etat, journal));
             if (evenement.effet() != null) {
                 journal.accept(new LigneJournal(evenement.effet()));
             }
@@ -117,7 +145,7 @@ public final class ResolveurDEvenement {
             resultat = reussiteForcee;
         } else {
             jet = random.jetD100();
-            resultat = ResultatTest.duJet(testAjuste.target(joueur), jet.valeur());
+            resultat = ResultatTest.duJet(testAjuste.target(joueur, equipe), jet.valeur());
         }
         evenement.coutSangFroidTesteur().ifPresent(cout -> {
             joueur.perteSangFroid(cout);
@@ -205,13 +233,33 @@ public final class ResolveurDEvenement {
         return Optional.empty();
     }
 
+    private void initialiserCompteur(InitialisationCompteur initialisation, EtatMission etat,
+                                     Consumer<LigneJournal> journal) {
+        int valeur = lancerDes(initialisation.des());
+        etat.definirCompteur(initialisation.nom(), valeur);
+        if (initialisation.texte() != null) {
+            journal.accept(new LigneJournal(initialisation.texte()
+                    .replace("[nombre]", Integer.toString(valeur))));
+        }
+    }
+
+    private void appliquerRetraitCompteur(RetraitCompteur retrait, EtatMission etat) {
+        if (retrait != null) {
+            int valeur = retrait.valeurFixe()
+                    + (retrait.desAleatoires() == null ? 0 : lancerDes(retrait.desAleatoires()));
+            etat.retirerCompteur(retrait.nom(), valeur);
+        }
+    }
+
     private ResultatEvenement appliquerReussite(EvtMission evenement, ResultatTest resultat,
                                                 Character joueur, EtatMission etat,
                                                 Consumer<LigneJournal> journal) {
         EffetReussite succes = evenement.succes().orElse(null);
         String suivant = null;
         if (succes != null) {
-            String texte = resultat == ResultatTest.REUSSITE_CRITIQUE && succes.texteCritique() != null
+            String texte = resultat.estReussiteSuperieure() && succes.texteSuperieur() != null
+                    ? succes.texteSuperieur()
+                    : resultat == ResultatTest.REUSSITE_CRITIQUE && succes.texteCritique() != null
                     ? succes.texteCritique() : succes.texteSimple();
             if (texte != null) {
                 journal.accept(new LigneJournal(texte.replace("\\[nom du perso\\]", joueur.name())));
@@ -229,7 +277,11 @@ public final class ResolveurDEvenement {
                             + " sera baissée de " + Math.abs(succes.ajustementDifficulte()) + "."));
                 }
             }
-            suivant = succes.evenementSuivant();
+            appliquerRetraitCompteur(resultat.estReussiteSuperieure()
+                    && succes.retraitCompteurSuperieur() != null
+                    ? succes.retraitCompteurSuperieur() : succes.retraitCompteur(), etat);
+            suivant = resultat.estReussiteSuperieure() && succes.evenementSuivantSuperieur() != null
+                    ? succes.evenementSuivantSuperieur() : succes.evenementSuivant();
         } else if (evenement.effet() != null) {
             journal.accept(new LigneJournal(evenement.effet()));
         }
@@ -254,6 +306,7 @@ public final class ResolveurDEvenement {
             return new ResultatEvenement(evenement.echec().map(EffetEchec::evenementSuivant).orElse(null), false);
         }
         boolean auMoinsUnEchec = false;
+        boolean auMoinsUnSucces = false;
         String premierTesteurEnEchec = null;
         for (Character joueur : testeurs) {
             JetDes jet = null;
@@ -262,7 +315,7 @@ public final class ResolveurDEvenement {
                 resultat = reussiteForcee;
             } else {
                 jet = random.jetD100();
-                resultat = ResultatTest.duJet(test.target(joueur), jet.valeur());
+                resultat = ResultatTest.duJet(test.target(joueur, equipe), jet.valeur());
             }
             evenement.coutSangFroidTesteur().ifPresent(cout -> {
                 joueur.perteSangFroid(cout);
@@ -279,6 +332,7 @@ public final class ResolveurDEvenement {
                         + " (coïncidence calculée)."));
             }
             if (resultat.estReussite()) {
+                auMoinsUnSucces = true;
                 appliquerReussite(evenement, resultat, joueur, etat, journal);
             } else {
                 auMoinsUnEchec = true;
@@ -297,6 +351,15 @@ public final class ResolveurDEvenement {
                     + " sera baissée de " + Math.abs(echec.ajustementDifficulte()) + "."));
         }
         String suivant;
+        if (evenement.reussiteSiAuMoinsUnSucces()) {
+            boolean reussiteGlobale = auMoinsUnSucces;
+            suivant = reussiteGlobale
+                    ? (succes == null ? null : succes.evenementSuivant())
+                    : (echec == null ? null : echec.evenementSuivant());
+            return new ResultatEvenement(suivant, false,
+                    reussiteGlobale ? ResultatTest.REUSSITE : ResultatTest.ECHEC,
+                    reussiteGlobale ? null : premierTesteurEnEchec);
+        }
         if (auMoinsUnEchec && echec != null && echec.evenementSuivant() != null) {
             suivant = echec.evenementSuivant();
         } else if (succes != null) {
@@ -321,7 +384,9 @@ public final class ResolveurDEvenement {
                 journal.accept(new LigneJournal("La difficulté du test de l'événement " + cible
                         + " sera baissée de " + Math.abs(echec.ajustementDifficulte()) + "."));
             }
-            suivant = resultat == ResultatTest.ECHEC_CRITIQUE && echec.evenementSuivantCritique() != null
+            suivant = resultat.estEchecSuperieur() && echec.evenementSuivantSuperieur() != null
+                    ? echec.evenementSuivantSuperieur()
+                    : resultat == ResultatTest.ECHEC_CRITIQUE && echec.evenementSuivantCritique() != null
                     ? echec.evenementSuivantCritique() : echec.evenementSuivant();
         }
         return new ResultatEvenement(suivant, false);
@@ -334,74 +399,75 @@ public final class ResolveurDEvenement {
         if (echec == null) {
             return;
         }
-            String texte = resultat == ResultatTest.ECHEC_CRITIQUE && echec.texteCritique() != null
-                    ? echec.texteCritique() : echec.texteSimple();
-            if (texte == null && evenement.effet() != null) {
-                texte = evenement.effet();
+        String texte = resultat.estEchecSuperieur() && echec.texteSuperieur() != null
+                ? echec.texteSuperieur()
+                : resultat == ResultatTest.ECHEC_CRITIQUE && echec.texteCritique() != null
+                ? echec.texteCritique() : echec.texteSimple();
+        if (texte == null && evenement.effet() != null) {
+            texte = evenement.effet();
+        }
+        if (texte != null) {
+            journal.accept(new LigneJournal(texte.replace("\\[nom du perso\\]", joueur.name())));
+        }
+        if ((resultat == ResultatTest.ECHEC_CRITIQUE && echec.exclureJoueur())
+                || echec.exclureJoueurSystematiquement()) {
+            joueur.exclure();
+            journal.accept(new LigneJournal(joueur.name() + " est exclu de l'aventure."));
+        }
+        int degatsSubis = resultat == ResultatTest.ECHEC_CRITIQUE && echec.degatsCritique() != null
+                ? echec.degatsCritique() : (echec.degats() != null ? echec.degats() : 0);
+        if (degatsSubis > 0) {
+            joueur.applyDamage(degatsSubis);
+            journal.accept(new LigneJournal(joueur.name() + " subit " + degatsSubis
+                    + " degats (vitalite restante : " + joueur.vitalite() + ")."));
+            if (!joueur.isAlive()) {
+                journal.accept(new LigneJournal(joueur.name() + " succombe."));
             }
-            if (texte != null) {
-                journal.accept(new LigneJournal(texte.replace("\\[nom du perso\\]", joueur.name())));
+        }
+        EvtMission.DesDegats des = null;
+        if (resultat.estEchecSuperieur() && echec.degatsAleatoiresSuperieur() != null) {
+            des = echec.degatsAleatoiresSuperieur();
+        } else if (resultat == ResultatTest.ECHEC_CRITIQUE && echec.degatsAleatoiresCritique() != null) {
+            des = echec.degatsAleatoiresCritique();
+        } else if (echec.degatsAleatoires() != null) {
+            des = echec.degatsAleatoires();
+        }
+        if (des != null) {
+            int total = lancerDes(des);
+            joueur.applyDamage(total);
+            journal.accept(new LigneJournal(joueur.name() + " subit " + des.nombreDeDes()
+                    + "D" + des.faces() + " degats (" + total + ", vitalite restante : "
+                    + joueur.vitalite() + ")."));
+            if (!joueur.isAlive()) {
+                journal.accept(new LigneJournal(joueur.name() + " succombe."));
             }
-            if (resultat == ResultatTest.ECHEC_CRITIQUE && echec.exclureJoueur()) {
-                joueur.exclure();
-                journal.accept(new LigneJournal(joueur.name() + " est exclu de l'aventure."));
-            }
-            int degatsSubis = resultat == ResultatTest.ECHEC_CRITIQUE && echec.degatsCritique() != null
-                    ? echec.degatsCritique() : (echec.degats() != null ? echec.degats() : 0);
-            if (degatsSubis > 0) {
-                joueur.applyDamage(degatsSubis);
-                journal.accept(new LigneJournal(joueur.name() + " subit " + degatsSubis
-                        + " degats (vitalite restante : " + joueur.vitalite() + ")."));
-                if (!joueur.isAlive()) {
-                    journal.accept(new LigneJournal(joueur.name() + " succombe."));
+        }
+        if (echec.degatsAleatoiresMembreAuHasard() != null) {
+            List<Character> actifs = equipe.stream().filter(Character::isActif).toList();
+            if (!actifs.isEmpty()) {
+                Character victime = actifs.get(Math.floorMod(random.roll(), actifs.size()));
+                int total = lancerDes(echec.degatsAleatoiresMembreAuHasard());
+                victime.applyDamage(total);
+                journal.accept(new LigneJournal(victime.name() + " subit "
+                        + echec.degatsAleatoiresMembreAuHasard().nombreDeDes() + "D"
+                        + echec.degatsAleatoiresMembreAuHasard().faces()
+                        + " degats (" + total + ", vitalite restante : " + victime.vitalite() + ")."));
+                if (!victime.isAlive()) {
+                    journal.accept(new LigneJournal(victime.name() + " succombe."));
                 }
             }
-            if (resultat == ResultatTest.ECHEC_CRITIQUE && echec.degatsAleatoiresCritique() != null) {
-                int total = lancerDes(echec.degatsAleatoiresCritique());
-                joueur.applyDamage(total);
-                journal.accept(new LigneJournal(joueur.name() + " subit "
-                        + echec.degatsAleatoiresCritique().nombreDeDes()
-                        + "D" + echec.degatsAleatoiresCritique().faces()
-                        + " degats (" + total + ", vitalite restante : " + joueur.vitalite() + ")."));
-                if (!joueur.isAlive()) {
-                    journal.accept(new LigneJournal(joueur.name() + " succombe."));
-                }
-            } else if (echec.degatsAleatoires() != null) {
-                int total = lancerDes(echec.degatsAleatoires());
-                joueur.applyDamage(total);
-                journal.accept(new LigneJournal(joueur.name() + " subit " + echec.degatsAleatoires().nombreDeDes()
-                        + "D" + echec.degatsAleatoires().faces()
-                        + " degats (" + total + ", vitalite restante : " + joueur.vitalite() + ")."));
-                if (!joueur.isAlive()) {
-                    journal.accept(new LigneJournal(joueur.name() + " succombe."));
-                }
-            }
-            if (echec.degatsAleatoiresMembreAuHasard() != null) {
-                List<Character> actifs = equipe.stream().filter(Character::isActif).toList();
-                if (!actifs.isEmpty()) {
-                    Character victime = actifs.get(Math.floorMod(random.roll(), actifs.size()));
-                    int total = lancerDes(echec.degatsAleatoiresMembreAuHasard());
-                    victime.applyDamage(total);
-                    journal.accept(new LigneJournal(victime.name() + " subit "
-                            + echec.degatsAleatoiresMembreAuHasard().nombreDeDes() + "D"
-                            + echec.degatsAleatoiresMembreAuHasard().faces()
-                            + " degats (" + total + ", vitalite restante : " + victime.vitalite() + ")."));
-                    if (!victime.isAlive()) {
-                        journal.accept(new LigneJournal(victime.name() + " succombe."));
-                    }
-                }
-            }
-            if (echec.perteSangFroid() != null && echec.perteSangFroid() > 0) {
-                joueur.perteSangFroid(echec.perteSangFroid());
-                journal.accept(new LigneJournal(joueur.name() + " perd " + echec.perteSangFroid()
-                        + " de sang-froid (restant : " + joueur.sangFroid() + ")."));
-            }
+        }
+        if (echec.perteSangFroid() != null && echec.perteSangFroid() > 0) {
+            joueur.perteSangFroid(echec.perteSangFroid());
+            journal.accept(new LigneJournal(joueur.name() + " perd " + echec.perteSangFroid()
+                    + " de sang-froid (restant : " + joueur.sangFroid() + ")."));
+        }
     }
 
     private int lancerDes(EvtMission.DesDegats des) {
         int total = 0;
         for (int i = 0; i < des.nombreDeDes(); i++) {
-            total += random.roll() % des.faces() + 1;
+            total += random.de(des.faces());
         }
         return total;
     }

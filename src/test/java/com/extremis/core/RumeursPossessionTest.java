@@ -91,7 +91,7 @@ class RumeursPossessionTest {
             @Override
             public int roll() {
                 jets++;
-                return jets <= 2 ? 1 : 100;
+                return jets <= 2 || jets > 3 ? 1 : 100;
             }
         };
         Mission mission = Missions.rumeursDePossessionDemoniaqueRapide();
@@ -102,7 +102,7 @@ class RumeursPossessionTest {
         assertThat(execution.isReussie()).isFalse();
         assertThat(textesDuJournal(execution))
                 .anyMatch(l -> l.contains("perd 2D10 vitalité"));
-        // 2 des de 100 : (100 % 10 + 1) x 2 = 2 degats
+        // les deux dés de dégâts valent 1, soit 2 dégâts au total
         assertThat(cruel.vitalite()).isEqualTo(8);
         assertThat(textesDuJournal(execution))
                 .anyMatch(l -> l.contains("Votre équipe n’a pas de quoi remplir la mission"));

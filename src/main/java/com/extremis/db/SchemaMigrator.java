@@ -42,6 +42,7 @@ public class SchemaMigrator implements ApplicationRunner {
         rendreCascadeSiNecessaire("execution_log_lines", "execution_id", "mission_executions");
         rendreCascadeSiNecessaire("execution_team_members", "execution_id", "mission_executions");
         rendreCascadeSiNecessaire("execution_ajustements", "execution_id", "mission_executions");
+        rendreCascadeSiNecessaire("execution_compteurs", "execution_id", "mission_executions");
         migrerExecutionEvenementCourant();
         ajouterColonneBooleenneSiAbsente("execution_team_members", "exclu");
         ajouterColonneSiAbsente("execution_team_members", "sang_froid");

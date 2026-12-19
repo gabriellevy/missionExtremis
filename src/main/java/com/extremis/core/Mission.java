@@ -1,7 +1,9 @@
 package com.extremis.core;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -11,11 +13,35 @@ import java.util.stream.Collectors;
  * l'echec ou la reussite finale. Chaque titre est une balise pouvant
  * etre ciblee par un "Aller a".
  */
-public record Mission(String id, String titre, String brief, Lieu lieu, List<Competence> competencesCritiques, List<EvtMission> evenements) {
+public record Mission(String id, String titre, String brief, Lieu lieu,
+                      List<Competence> competencesCritiques, List<EvtMission> evenements,
+                      Set<String> coteriesInterdites) {
+
+    public Mission(String id, String titre, String brief, Lieu lieu,
+                   List<Competence> competencesCritiques, List<EvtMission> evenements) {
+        this(id, titre, brief, lieu, competencesCritiques, evenements, Set.of());
+    }
 
     public Mission {
         evenements = List.copyOf(evenements);
         competencesCritiques = List.copyOf(competencesCritiques);
+        coteriesInterdites = Set.copyOf(coteriesInterdites);
+    }
+
+    public boolean accepte(Character personnage) {
+        String coterie = normaliserCoterie(personnage.coterie());
+        return coterie == null || coteriesInterdites.stream()
+                .map(Mission::normaliserCoterie)
+                .noneMatch(coterie::equals);
+    }
+
+    private static String normaliserCoterie(String coterie) {
+        if (coterie == null) {
+            return null;
+        }
+        String normalisee = coterie.toLowerCase(Locale.ROOT);
+        return normalisee.endsWith("s")
+                ? normalisee.substring(0, normalisee.length() - 1) : normalisee;
     }
 
     public EvtMission evenement(String id) {

@@ -14,6 +14,7 @@ public final class EntityMapper {
     public static Character toCore(CharacterEntity e) {
         Character c = new Character(e.getId(), e.getName()); c.withSkillBase(e.getSkillBase());
         c.withLieu(e.getLieu());
+        c.withCoterie(e.getCoterie());
         for (CharacterSkillEntity s : e.getSkills()) {
             c.withSkill(s.getSkill(), s.getValue());
         }
@@ -44,7 +45,7 @@ public final class EntityMapper {
 
     public static CharacterEntity toEntity(Character c, String coterie, String carriere) {
         CharacterEntity e = new CharacterEntity(c.id(), c.name());
-        e.setCoterie(coterie);
+        e.setCoterie(c.coterie() != null ? c.coterie() : coterie);
         e.setCarriere(carriere); e.setSkillBase(c.skillBase());
         e.setLieu(c.lieu() != null ? c.lieu() : Lieu.auHasard());
         for (java.util.Map.Entry<Competence, Integer> entry : c.skillsSnapshot().entrySet()) {

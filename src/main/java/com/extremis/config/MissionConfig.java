@@ -39,4 +39,9 @@ public class MissionConfig {
     public Mission rechercheDeChampignonsTonsegs() {
         return Missions.rechercheDeChampignonsTonsegs();
     }
+
+    @Bean
+    public Mission rechercheDeLArchePerdue() {
+        return Missions.rechercheDeLArchePerdue();
+    }
 }

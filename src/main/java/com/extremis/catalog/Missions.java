@@ -1158,6 +1158,14 @@ public final class Missions {
                 evenements);
     }
 
+    public static Mission rechercheDeLArchePerdue() {
+        return RechercheArchePerdue.normale();
+    }
+
+    public static Mission rechercheDeLArchePerdueRapide() {
+        return RechercheArchePerdue.rapide();
+    }
+
     private static boolean saitCommuniquerAvecLesMorts(Character personnage) {
         return aLaMaitrise(personnage, "n\u00e9cromancie") || aLaMaitrise(personnage, "mental");
     }

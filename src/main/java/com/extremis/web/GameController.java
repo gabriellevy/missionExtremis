@@ -124,7 +124,7 @@ public class GameController {
                     etat.fini,
                     !etat.fini && etat.execution.peutCorrigerDernierTest(),
                     descriptionDernierTestRate(etat),
-                    remplacantsDisponibles(),
+                    remplacantsDisponibles(missionDefinition(etat.entity.getMissionId())),
                     etat.execution.lieu().latitude(),
                     etat.execution.lieu().longitude()));
         }
@@ -455,6 +455,10 @@ public class GameController {
             log.info("Lancement de mission refuse : equipe invalide ({} membres).", equipe.size());
             return "redirect:/";
         }
+        if (equipe.stream().anyMatch(c -> !mission.accepte(c))) {
+            log.info("Lancement de mission refuse : un personnage appartient à une coterie interdite.");
+            return "redirect:/";
+        }
         if (equipe.stream().anyMatch(c -> !c.isAlive())) {
             log.info("Lancement de mission refuse : un personnage de l'equipe est mort.");
             return "redirect:/";
@@ -538,8 +542,10 @@ public class GameController {
             }
         }
         Character remplacant = game.characterById(remplaceParId).orElse(null);
+        Mission mission = missionDefinition(etat.entity.getMissionId());
         Set<String> occupes = personnagesOccupes();
         if (index < 0 || remplacant == null || !remplacant.isAlive()
+                || (mission != null && !mission.accepte(remplacant))
                 || occupes.contains(remplacant.id()) || occupes.contains(remplacant.name())
                 || equipe.stream().anyMatch(c -> c.id().equals(remplacant.id()))) {
             return "redirect:/?onglet=" + id;
@@ -582,10 +588,18 @@ public class GameController {
         return dt.evenementTitre() + " — " + dt.competence() + " (" + dt.testeurNom() + ")";
     }
 
-    private List<RemplacantView> remplacantsDisponibles() {
+    private Mission missionDefinition(String missionId) {
+        return missions.stream()
+                .filter(mission -> mission.id().equals(missionId))
+                .findFirst()
+                .orElse(null);
+    }
+
+    private List<RemplacantView> remplacantsDisponibles(Mission mission) {
         Set<String> occupes = personnagesOccupes();
         return game.roster().stream()
                 .filter(Character::isAlive)
+                .filter(c -> mission == null || mission.accepte(c))
                 .filter(c -> !occupes.contains(c.id()) && !occupes.contains(c.name()))
                 .map(c -> new RemplacantView(c.id(), c.name()))
                 .toList();

@@ -56,6 +56,7 @@ public enum Lieu {
     CLAMART("Clamart", 48.7997, 2.2667),
     SARCELLES("Sarcelles", 48.9730, 2.3780),
     UKRAINE("Ukraine", 50.4501, 30.5234),
+    TANIS("Tanis, Égypte", 30.9786, 31.8808),
     SAMOIS_SUR_SEINE("Samois-sur-Seine", 48.4439, 2.7399,
             Aspect.SOMBRE, Aspect.HUMIDE, Aspect.ROCHEUX, Aspect.BORD_RIVIERE),
     LA_FERTE_SOUS_JOUARRE("La Ferté-sous-Jouarre", 48.9527, 3.1320,

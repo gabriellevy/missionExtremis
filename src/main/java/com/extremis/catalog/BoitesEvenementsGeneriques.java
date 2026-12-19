@@ -7,6 +7,7 @@ import com.extremis.core.Character;
 import com.extremis.core.Competence;
 import com.extremis.core.EvtMission;
 import com.extremis.core.SimpleTest;
+import com.extremis.core.TestAide;
 import com.extremis.core.EvtMission.EffetEchec;
 import com.extremis.core.EvtMission.EffetReussite;
 
@@ -182,6 +183,92 @@ public final class BoitesEvenementsGeneriques {
                                 .degatsAleatoiresMembreAuHasard(3, 10)
                                 .evenementSuivant(evenementEnCasDeReussite)
                                 .build())
+                        .build()),
+                attaque);
+    }
+
+    public static Boite combatContreUnCuadrilla(String prefixe, String evenementEnCasDeReussite) {
+        return combatContreUnCuadrilla(prefixe, Duration.ofHours(1), evenementEnCasDeReussite);
+    }
+
+    public static Boite combatContreUnCuadrilla(String prefixe, Duration duree,
+                                                String evenementEnCasDeReussite) {
+        String attaque = prefixe + "-attaque";
+        String tir = prefixe + "-tir";
+        String chance = prefixe + "-chance";
+        String corpsACorps = prefixe + "-corps-a-corps";
+        String bilan = prefixe + "-bilan";
+        String compteur = prefixe + "-conquistadors";
+        return new Boite(List.of(
+                EvtMission.builder(attaque, "Combat contre un cuadrilla")
+                        .introduction("Une cuadrilla de conquistadors attaque les arrangeurs.")
+                        .duree(duree)
+                        .initialiserCompteurAleatoire(compteur, 1, 10,
+                                "La cuadrilla compte [nombre] conquistadors.")
+                        .branche("Un arrangeur possède une arme de tir.",
+                                equipe -> equipe.stream().anyMatch(BoitesEvenementsGeneriques::aUneArmeDeTir),
+                                tir)
+                        .branche("Aucun arrangeur ne possède d’arme de tir.",
+                                equipe -> true,
+                                chance)
+                        .build(),
+                EvtMission.builder(tir, "Échange de tir")
+                        .introduction("Les arrangeurs armés tentent d’abattre des conquistadors.")
+                        .testeurFiltre(BoitesEvenementsGeneriques::aUneArmeDeTir)
+                        .test(new TestAide(Competence.TIR, 0))
+                        .succes(EffetReussite.builder()
+                                .texteSimple("Un conquistador est abattu.")
+                                .texteSuperieur("1D6 conquistadors sont abattus.")
+                                .retraitCompteur(compteur, 1)
+                                .retraitCompteurAleatoireSuperieur(compteur, 1, 6)
+                                .evenementSuivant(bilan)
+                                .build())
+                        .echec(EffetEchec.builder()
+                                .texteSimple("Les tirs manquent leurs cibles.")
+                                .evenementSuivant(corpsACorps)
+                                .build())
+                        .build(),
+                EvtMission.builder(chance, "Sous les tirs de la cuadrilla")
+                        .introduction("Chaque arrangeur tente d’échapper aux tirs.")
+                        .test(new SimpleTest(Competence.CHANCE, 0))
+                        .testPourTous()
+                        .succes(EffetReussite.builder()
+                                .texteSimple("L’arrangeur échappe aux tirs.")
+                                .evenementSuivant(corpsACorps)
+                                .build())
+                        .echec(EffetEchec.builder()
+                                .texteSimple("L’arrangeur est touché : il subit 2D10 de vitalité.")
+                                .texteSuperieur("L’arrangeur est grièvement touché : il subit 4D10 de vitalité.")
+                                .degatsAleatoires(2, 10)
+                                .degatsAleatoiresSuperieur(4, 10)
+                                .evenementSuivant(corpsACorps)
+                                .build())
+                        .build(),
+                EvtMission.builder(corpsACorps, "Corps à corps")
+                        .introduction("Les arrangeurs affrontent les conquistadors au corps à corps.")
+                        .test(new TestAide(Competence.ARMES_CORPS_A_CORPS, 0))
+                        .succes(EffetReussite.builder()
+                                .texteSimple("Un conquistador est abattu.")
+                                .texteSuperieur("1D6 conquistadors sont abattus.")
+                                .retraitCompteur(compteur, 1)
+                                .retraitCompteurAleatoireSuperieur(compteur, 1, 6)
+                                .evenementSuivant(bilan)
+                                .build())
+                        .echec(EffetEchec.builder()
+                                .texteSimple("L’arrangeur est blessé : il subit 2D10 de vitalité.")
+                                .texteSuperieur("L’arrangeur est grièvement blessé : il subit 4D10 de vitalité.")
+                                .degatsAleatoires(2, 10)
+                                .degatsAleatoiresSuperieur(4, 10)
+                                .evenementSuivant(corpsACorps)
+                                .build())
+                        .build(),
+                EvtMission.builder(bilan, "Bilan du combat")
+                        .brancheEtat("Des conquistadors sont toujours debout.",
+                                (equipe, etat) -> etat.compteur(compteur) > 0,
+                                corpsACorps)
+                        .brancheEtat("La cuadrilla est vaincue.",
+                                (equipe, etat) -> true,
+                                evenementEnCasDeReussite)
                         .build()),
                 attaque);
     }
