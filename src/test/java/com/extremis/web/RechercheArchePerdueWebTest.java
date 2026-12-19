@@ -45,6 +45,8 @@ class RechercheArchePerdueWebTest {
                 .andReturn().getResponse().getContentAsString();
         assertThat(html).doesNotContain("value=\"test-cathare\"");
         assertThat(html).contains("value=\"test-zaporogue\"");
+        assertThat(html).contains("data:image/jpeg;base64,");
+        assertThat(html).contains("alt=\"À la recherche de l’arche perdue\"");
 
         mockMvc.perform(post("/mission/run")
                         .param("missionId", "recherche-arche-perdue")
