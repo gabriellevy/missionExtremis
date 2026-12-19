@@ -32,6 +32,22 @@ class CombatCuadrillaTest {
     }
 
     @Test
+    void leTestDeCorpsACorpsAttendQuinzeMinutes() {
+        Mission mission = missionDeCombat();
+        MissionExecution execution = MissionExecution.start(mission, List.of(agentAvecArme()),
+                script(1, 81, 11), DEBUT);
+        Instant debutCorpsACorps = DEBUT.plusSeconds(1);
+
+        assertThat(mission.evenement("test-corps-a-corps").duree()).isEqualTo(Duration.ofMinutes(15));
+        assertThat(execution.advance(debutCorpsACorps)).as(textes(execution).toString()).isFalse();
+        assertThat(execution.advance(debutCorpsACorps.plus(Duration.ofMinutes(15)).minusSeconds(1))).isFalse();
+        assertThat(textes(execution)).noneMatch(texte -> texte.contains("tente le test de Armes de corps a corps"));
+
+        assertThat(execution.advance(debutCorpsACorps.plus(Duration.ofMinutes(15)))).isTrue();
+        assertThat(textes(execution)).anyMatch(texte -> texte.contains("tente le test de Armes de corps a corps"));
+    }
+
+    @Test
     void sansArmeChaqueArrangeurTenteChanceEtUnEchecSuperieurInflige4D10() {
         Character alice = new Character("a", "Alice")
                 .withSkill(Competence.CHANCE, 0)

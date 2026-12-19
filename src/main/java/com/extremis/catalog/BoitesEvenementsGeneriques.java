@@ -246,6 +246,7 @@ public final class BoitesEvenementsGeneriques {
                         .build(),
                 EvtMission.builder(corpsACorps, "Corps à corps")
                         .introduction("Les arrangeurs affrontent les conquistadors au corps à corps.")
+                        .duree(Duration.ofMinutes(15))
                         .test(new TestAide(Competence.ARMES_CORPS_A_CORPS, 0))
                         .succes(EffetReussite.builder()
                                 .texteSimple("Un conquistador est abattu.")
