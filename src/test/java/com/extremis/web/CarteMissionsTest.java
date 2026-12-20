@@ -123,4 +123,59 @@ class CarteMissionsTest {
         }
     }
 
+    @Test
+    void laListeDesMissionsNAfficheParDefautQueVignetteEtTitre() throws Exception {
+        String html = htmlOngletMissions();
+
+        assertThat(html).contains("missions-liste");
+        assertThat(html).contains("mission-entete-liste");
+        assertThat(html).contains("illustration-mission-vignette");
+        assertThat(html).contains("max-height: 90px");
+        assertThat(html).contains(".mission-detail { display: none; margin-top: 0.6rem; }");
+        assertThat(html).contains(".mission-carte.ouverte .mission-detail { display: block; }");
+    }
+
+    @Test
+    void laListeDesMissionsNEstJamaisPlusLongueQueLaCarte() throws Exception {
+        String html = htmlOngletMissions();
+
+        assertThat(html).contains(".missions-liste { max-height: 624px; overflow-y: auto; padding-right: 0.4rem; }");
+    }
+
+    @Test
+    void leTitreOUneMissionOuvreUneSeuleDescriptionEtCentreLaCarte() throws Exception {
+        String html = htmlOngletMissions();
+
+        assertThat(html).contains("function basculerDetailMission(cible)");
+        assertThat(html).contains("carte.classList.toggle('ouverte', estCible);");
+        assertThat(html).contains("window.centrerSurMission(cible);");
+        assertThat(html).contains("window.ouvrirDetailMission");
+    }
+
+    @Test
+    void lesFiltresDeMissionsDeLaCarteMasquentAussiLesMissionsDeLaListe() throws Exception {
+        String html = htmlOngletMissions();
+
+        assertThat(html).contains("function appliquerFiltreMissions()");
+        assertThat(html).contains("data-categorie=\"mission\"");
+        assertThat(html).contains("missions-message-vide");
+        assertThat(html).contains("'#carte-categories input[data-categorie=\"mission\"], #carte-categories input[data-categorie=\"mission-active\"]'");
+    }
+
+    @Test
+    void leBoutonLancerMissionEstStyliseCommeLeBoutonRecruter() throws Exception {
+        String html = htmlOngletMissions();
+
+        assertThat(html).contains("bouton-recruter");
+        assertThat(html).contains(">Lancer la mission</button>");
+    }
+
+    @Test
+    void leBoutonLancerMissionEstGriseAvecInfobulleQuandAucunArrangeurNEstEnvoyable() throws Exception {
+        String html = htmlOngletMissions();
+
+        assertThat(html).contains("disabled=\"disabled\"");
+        assertThat(html).contains("Aucun arrangeur ne peut être envoyé à cette mission");
+    }
+
 }

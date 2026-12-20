@@ -164,6 +164,7 @@ public class GameController {
                         ? null
                         : heureFrancaise(prochainRecrutement));
         model.addAttribute("missions", missionsDisponibles());
+        model.addAttribute("missionsListe", missionsListe());
         model.addAttribute("missionsActives", onglets);
         model.addAttribute("ongletActif", ongletMission);
         model.addAttribute("rosterAvecMission", rosterAvecMission());
@@ -236,6 +237,54 @@ public class GameController {
                 .map(e -> e.entity.getMissionId())
                 .toList();
         return missions.stream().filter(m -> !enCours.contains(m.id())).toList();
+    }
+
+    private List<MissionListeView> missionsListe() {
+        List<MissionListeView> liste = new ArrayList<>();
+        for (Mission mission : missionsDisponibles()) {
+            liste.add(new MissionListeView(
+                    mission.id(),
+                    mission.titre(),
+                    mission.brief(),
+                    false,
+                    false,
+                    illustrationsMissions.dataUri(mission.id()),
+                    mission.lieu().label(),
+                    mission.lieu().latitude(),
+                    mission.lieu().longitude(),
+                    mission,
+                    missionEnvoyables(mission)));
+        }
+        for (Map.Entry<Long, EtatMission> e : missionsActives.entrySet()) {
+            EtatMission etat = e.getValue();
+            Mission definition = missionDefinition(etat.entity.getMissionId());
+            liste.add(new MissionListeView(
+                    String.valueOf(e.getKey()),
+                    etat.entity.getMissionTitle(),
+                    definition == null ? null : definition.brief(),
+                    true,
+                    etat.fini,
+                    definition == null ? null : illustrationsMissions.dataUri(definition.id()),
+                    etat.execution.lieu().label(),
+                    etat.execution.lieu().latitude(),
+                    etat.execution.lieu().longitude(),
+                    definition,
+                    definition == null || missionEnvoyables(definition)));
+        }
+        return liste;
+    }
+
+    /**
+     * Indique si au moins un arrangeur du roster est vivant, libre et
+     * accepte par la mission.
+     */
+    private boolean missionEnvoyables(Mission mission) {
+        Set<String> occupes = personnagesOccupes();
+        return game.roster().stream()
+                .anyMatch(c -> c.isAlive()
+                        && mission.accepte(c)
+                        && !occupes.contains(c.id())
+                        && !occupes.contains(c.name()));
     }
 
     private record CarteMarqueurView(
