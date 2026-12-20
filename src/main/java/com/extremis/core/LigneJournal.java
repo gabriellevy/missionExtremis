@@ -24,6 +24,10 @@ public record LigneJournal(String texte, JetDes jet, TypeLigne type) {
         return new LigneJournal(texte, null, TypeLigne.AMBIANCE);
     }
 
+    public static LigneJournal joker(String texte) {
+        return new LigneJournal(texte, null, TypeLigne.JOKER);
+    }
+
     public boolean aUnJet() {
         return jet != null;
     }

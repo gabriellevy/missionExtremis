@@ -133,6 +133,7 @@ public class MissionExecutionEntity {
             String type = switch (ligne.type()) {
                 case TITRE -> "titre";
                 case AMBIANCE -> "ambiance";
+                case JOKER -> "joker";
                 case TEXTE -> null;
             };
             logLines.add(new ExecutionLogLineEntity(this, logLines.size(), ligne.texte(), type, null, null));

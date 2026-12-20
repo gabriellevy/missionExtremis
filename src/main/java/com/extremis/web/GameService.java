@@ -218,7 +218,9 @@ public class GameService {
                                 ? com.extremis.core.TypeLigne.TITRE
                                 : "ambiance".equals(l.getType())
                                         ? com.extremis.core.TypeLigne.AMBIANCE
-                                        : com.extremis.core.TypeLigne.TEXTE;
+                                        : "joker".equals(l.getType())
+                                                ? com.extremis.core.TypeLigne.JOKER
+                                                : com.extremis.core.TypeLigne.TEXTE;
                         if ("jet".equals(l.getType()) && l.getDeDizaines() != null && l.getDeUnites() != null) {
                             return new LigneJournal(l.getLine(),
                                     new com.extremis.core.JetDes(l.getDeDizaines(), l.getDeUnites()), type);
