@@ -12,7 +12,7 @@ Les tuiles sont stockées dans le projet, sous :
 src/main/resources/static/carte/tuiles/{z}/{x}/{y}.png
 ```
 
-- `z` : niveau de zoom (0 à 13 : le monde entier jusqu'au zoom 5, la France jusqu'à 9, l'Île-de-France et Kyiv jusqu'à 13) ;
+- `z` : niveau de zoom (0 à 13 : le monde entier jusqu'au zoom 5, la France jusqu'à 9, l'Île-de-France, Kyiv et Tanis jusqu'à 13) ;
 - `x`, `y` : indices de la tuile dans le schéma OSM XYZ.
 
 La page charge d'abord les tuiles locales : dès que les quatre tuiles
@@ -28,7 +28,7 @@ possible jusqu'au niveau 0 (vue terrestre entière).
 ## Télécharger / regénérer les tuiles
 
 Le script `tools/telecharger-tuiles.py` télécharge les tuiles des zones du
-jeu (monde entier 0–5, France 6–9, Île-de-France 10–13 et Kyiv 6–13, soit
+jeu (monde entier 0–5, France 6–9, Île-de-France 10–13, Kyiv 6–13 et Tanis 10–13, soit
 environ 5350 tuiles) :
 
 ```
