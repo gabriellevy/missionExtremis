@@ -28,6 +28,10 @@ public record LigneJournalView(
         return new LigneJournalView(texte, TypeLigne.AMBIANCE, false, null, null);
     }
 
+    public static LigneJournalView joker(String texte) {
+        return new LigneJournalView(texte, TypeLigne.JOKER, false, null, null);
+    }
+
     public static LigneJournalView jet(String texte, int dizaines, int unites) {
         return new LigneJournalView(texte, TypeLigne.TEXTE, true, dizaines, unites);
     }
@@ -38,6 +42,10 @@ public record LigneJournalView(
 
     public boolean estAmbiance() {
         return type == TypeLigne.AMBIANCE;
+    }
+
+    public boolean estJoker() {
+        return type == TypeLigne.JOKER;
     }
 
     /**

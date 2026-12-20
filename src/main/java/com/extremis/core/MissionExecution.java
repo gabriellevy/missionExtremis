@@ -322,7 +322,7 @@ public final class MissionExecution {
         }
         snapshotCorrigeable = null;
         dernierTestRate = null;
-        logLines.add(new LigneJournal("Jeton joker dépensé — coïncidence calculée :"
+        logLines.add(LigneJournal.joker("Jeton joker dépensé — coïncidence calculée :"
                 + " le dernier test est annulé et réussi automatiquement."));
         forcerProchaineReussite = true;
         advance(maintenant);

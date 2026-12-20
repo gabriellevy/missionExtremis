@@ -218,7 +218,9 @@ public class GameService {
                                 ? com.extremis.core.TypeLigne.TITRE
                                 : "ambiance".equals(l.getType())
                                         ? com.extremis.core.TypeLigne.AMBIANCE
-                                        : com.extremis.core.TypeLigne.TEXTE;
+                                        : "joker".equals(l.getType())
+                                                ? com.extremis.core.TypeLigne.JOKER
+                                                : com.extremis.core.TypeLigne.TEXTE;
                         if ("jet".equals(l.getType()) && l.getDeDizaines() != null && l.getDeUnites() != null) {
                             return new LigneJournal(l.getLine(),
                                     new com.extremis.core.JetDes(l.getDeDizaines(), l.getDeUnites()), type);
@@ -327,13 +329,14 @@ public class GameService {
                 .map(ExecutionTeamMemberEntity::getCharacterId).toList();
         List<String> idsVoulus = snapshotEquipe.stream().map(Character::id).toList();
         if (!idsEnBase.equals(idsVoulus)) {
-            entity.getTeam().clear();
+            List<ExecutionTeamMemberEntity> membres = new ArrayList<>();
             for (Character c : snapshotEquipe) {
                 ExecutionTeamMemberEntity m = new ExecutionTeamMemberEntity(
                         c.id(), c.name(), c.vitalite(), c.sangFroid(), c.isAlive());
                 m.setExclu(c.isExclu());
-                entity.addTeamMember(m);
+                membres.add(m);
             }
+            entity.remplacerEquipe(membres);
         } else {
             for (int i = 0; i < entity.getTeam().size() && i < snapshotEquipe.size(); i++) {
                 ExecutionTeamMemberEntity m = entity.getTeam().get(i);

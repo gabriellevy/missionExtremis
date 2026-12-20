@@ -645,6 +645,9 @@ public class GameController {
         if ("ambiance".equals(l.getType())) {
             return LigneJournalView.ambiance(l.getLine());
         }
+        if ("joker".equals(l.getType())) {
+            return LigneJournalView.joker(l.getLine());
+        }
         return LigneJournalView.texte(l.getLine());
     }
 
@@ -655,6 +658,7 @@ public class GameController {
         return switch (l.type()) {
             case TITRE -> LigneJournalView.titre(l.texte());
             case AMBIANCE -> LigneJournalView.ambiance(l.texte());
+            case JOKER -> LigneJournalView.joker(l.texte());
             case TEXTE -> LigneJournalView.texte(l.texte());
         };
     }
