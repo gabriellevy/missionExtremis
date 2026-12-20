@@ -327,13 +327,14 @@ public class GameService {
                 .map(ExecutionTeamMemberEntity::getCharacterId).toList();
         List<String> idsVoulus = snapshotEquipe.stream().map(Character::id).toList();
         if (!idsEnBase.equals(idsVoulus)) {
-            entity.getTeam().clear();
+            List<ExecutionTeamMemberEntity> membres = new ArrayList<>();
             for (Character c : snapshotEquipe) {
                 ExecutionTeamMemberEntity m = new ExecutionTeamMemberEntity(
                         c.id(), c.name(), c.vitalite(), c.sangFroid(), c.isAlive());
                 m.setExclu(c.isExclu());
-                entity.addTeamMember(m);
+                membres.add(m);
             }
+            entity.remplacerEquipe(membres);
         } else {
             for (int i = 0; i < entity.getTeam().size() && i < snapshotEquipe.size(); i++) {
                 ExecutionTeamMemberEntity m = entity.getTeam().get(i);

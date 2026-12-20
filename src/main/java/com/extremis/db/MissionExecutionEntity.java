@@ -117,7 +117,7 @@ public class MissionExecutionEntity {
     }
 
     public void remplacerCompteurs(java.util.Map<String, Integer> valeurs) {
-        compteurs.clear();
+        compteurs.removeIf(c -> !valeurs.containsKey(c.getNomCompteur()));
         valeurs.forEach(this::addCompteur);
     }
 
@@ -142,5 +142,24 @@ public class MissionExecutionEntity {
     public void addTeamMember(ExecutionTeamMemberEntity member) {
         member.setExecution(this);
         team.add(member);
+    }
+
+    public void remplacerEquipe(java.util.List<ExecutionTeamMemberEntity> membres) {
+        java.util.Map<String, ExecutionTeamMemberEntity> existants = new java.util.LinkedHashMap<>();
+        for (ExecutionTeamMemberEntity m : team) {
+            existants.put(m.getCharacterId(), m);
+        }
+        team.removeIf(m -> membres.stream().noneMatch(v -> v.getCharacterId().equals(m.getCharacterId())));
+        for (ExecutionTeamMemberEntity membre : membres) {
+            ExecutionTeamMemberEntity existant = existants.get(membre.getCharacterId());
+            if (existant == null) {
+                addTeamMember(membre);
+            } else {
+                existant.setVitalite(membre.getVitalite());
+                existant.setSangFroid(membre.getSangFroid());
+                existant.setAlive(membre.isAlive());
+                existant.setExclu(membre.isExclu());
+            }
+        }
     }
 }
