@@ -142,11 +142,12 @@ public class CharacterSeeder implements ApplicationRunner {
             ajoute[0] = true;
         });
         repository.findById("seed-13")
-                .filter(c -> c.getInventory().stream().noneMatch(i -> "Pistolet".equals(i.getLabel())))
+                .filter(c -> c.getInventory().stream().noneMatch(i -> "Fusil à pompe silencieux".equals(i.getLabel())))
                 .ifPresent(c -> {
-                    c.addItem("Pistolet");
+                    c.getInventory().removeIf(i -> "Pistolet".equals(i.getLabel()));
+                    c.addItem("Fusil à pompe silencieux");
                     repository.save(c);
-                    log.info("Pistolet de Chigur ajoute a son inventaire");
+                    log.info("Fusil à pompe silencieux de Chigur ajoute a son inventaire");
                     ajoute[0] = true;
                 });
     }
@@ -162,11 +163,10 @@ public class CharacterSeeder implements ApplicationRunner {
         repository.findById("seed-13").ifPresent(c -> {
             c.setDescription("Chigur est en théorie un enquêteur mais sa vraie passion est l’assassinat. Il le pratique de manière opportuniste "
                     + "pour son plaisir de psychopathe, même si il essaye de se faire payer pour cela. Sa chance insolente et sa cruauté en font une "
-                    + "inquiétante incarnation de la mort qu’il vaudrait probablement mieux éliminer qu’employer : il ne se "
-                    + "sépare jamais de son arme à feu, qu’il manie avec une précision redoutable, mais pour une raison inconnue les "
+                    + "inquiétante incarnation de la mort qu’il vaudrait probablement mieux éliminer qu’employer, mais pour une raison inconnue les "
                     + "routines prédictives affirment que son existence favorise l’équilibre de la constitution. Donc il est malheureusement là pour "
                     + "rester.");
-            c.addItem("Pistolet");
+            c.addItem("Fusil à pompe silencieux");
             c.setVitaliteDepart(17);
             c.setVitalite(17);
             c.setSangFroidDepart(19);
