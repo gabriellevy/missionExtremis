@@ -218,7 +218,8 @@ public final class BoitesEvenementsGeneriques {
                         .test(new TestAide(Competence.TIR, 0))
                         .succes(EffetReussite.builder()
                                 .texteSimple("Un conquistador est abattu.")
-                                .texteSuperieur("1D6 conquistadors sont abattus.")
+                                .texteSuperieur("1D6 : [jet] → [nombre] conquistadors sont abattus. "
+                                        + "Il reste [restant] conquistadors.")
                                 .retraitCompteur(compteur, 1)
                                 .retraitCompteurAleatoireSuperieur(compteur, 1, 6)
                                 .evenementSuivant(bilan)
@@ -250,7 +251,8 @@ public final class BoitesEvenementsGeneriques {
                         .test(new TestAide(Competence.ARMES_CORPS_A_CORPS, 0))
                         .succes(EffetReussite.builder()
                                 .texteSimple("Un conquistador est abattu.")
-                                .texteSuperieur("1D6 conquistadors sont abattus.")
+                                .texteSuperieur("1D6 : [jet] → [nombre] conquistadors sont abattus. "
+                                        + "Il reste [restant] conquistadors.")
                                 .retraitCompteur(compteur, 1)
                                 .retraitCompteurAleatoireSuperieur(compteur, 1, 6)
                                 .evenementSuivant(bilan)

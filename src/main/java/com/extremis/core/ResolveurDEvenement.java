@@ -94,6 +94,8 @@ public final class ResolveurDEvenement {
         }
     }
 
+    private record RetraitCompteurEffectue(int jet, int nombre, int restant) {}
+
     public ResultatEvenement resoudre(EvtMission evenement, List<Character> equipe,
                                       EtatMission etat, Consumer<LigneJournal> journal) {
         return resoudreInterne(evenement, equipe, etat, journal, null);
@@ -243,12 +245,15 @@ public final class ResolveurDEvenement {
         }
     }
 
-    private void appliquerRetraitCompteur(RetraitCompteur retrait, EtatMission etat) {
-        if (retrait != null) {
-            int valeur = retrait.valeurFixe()
-                    + (retrait.desAleatoires() == null ? 0 : lancerDes(retrait.desAleatoires()));
-            etat.retirerCompteur(retrait.nom(), valeur);
+    private RetraitCompteurEffectue appliquerRetraitCompteur(RetraitCompteur retrait, EtatMission etat) {
+        if (retrait == null) {
+            return null;
         }
+        int jet = retrait.desAleatoires() == null ? 0 : lancerDes(retrait.desAleatoires());
+        int disponible = etat.compteur(retrait.nom());
+        int nombre = Math.min(disponible, retrait.valeurFixe() + jet);
+        etat.retirerCompteur(retrait.nom(), nombre);
+        return new RetraitCompteurEffectue(jet, nombre, etat.compteur(retrait.nom()));
     }
 
     private ResultatEvenement appliquerReussite(EvtMission evenement, ResultatTest resultat,
@@ -257,12 +262,23 @@ public final class ResolveurDEvenement {
         EffetReussite succes = evenement.succes().orElse(null);
         String suivant = null;
         if (succes != null) {
+            RetraitCompteur retrait = resultat.estReussiteSuperieure()
+                    && succes.retraitCompteurSuperieur() != null
+                    ? succes.retraitCompteurSuperieur() : succes.retraitCompteur();
+            RetraitCompteurEffectue retraitEffectue = appliquerRetraitCompteur(retrait, etat);
             String texte = resultat.estReussiteSuperieure() && succes.texteSuperieur() != null
                     ? succes.texteSuperieur()
                     : resultat == ResultatTest.REUSSITE_CRITIQUE && succes.texteCritique() != null
                     ? succes.texteCritique() : succes.texteSimple();
             if (texte != null) {
-                journal.accept(new LigneJournal(texte.replace("\\[nom du perso\\]", joueur.name())));
+                String texteJournal = texte.replace("\\[nom du perso\\]", joueur.name());
+                if (retraitEffectue != null) {
+                    texteJournal = texteJournal
+                            .replace("[jet]", Integer.toString(retraitEffectue.jet()))
+                            .replace("[nombre]", Integer.toString(retraitEffectue.nombre()))
+                            .replace("[restant]", Integer.toString(retraitEffectue.restant()));
+                }
+                journal.accept(new LigneJournal(texteJournal));
             }
             if (succes.recompense() != null) {
                 joueur.addItem(succes.recompense());
@@ -277,9 +293,6 @@ public final class ResolveurDEvenement {
                             + " sera baissée de " + Math.abs(succes.ajustementDifficulte()) + "."));
                 }
             }
-            appliquerRetraitCompteur(resultat.estReussiteSuperieure()
-                    && succes.retraitCompteurSuperieur() != null
-                    ? succes.retraitCompteurSuperieur() : succes.retraitCompteur(), etat);
             suivant = resultat.estReussiteSuperieure() && succes.evenementSuivantSuperieur() != null
                     ? succes.evenementSuivantSuperieur() : succes.evenementSuivant();
         } else if (evenement.effet() != null) {

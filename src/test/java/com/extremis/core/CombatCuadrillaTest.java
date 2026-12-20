@@ -25,10 +25,22 @@ class CombatCuadrillaTest {
         assertThat(execution.isReussie()).isTrue();
         assertThat(textes(execution))
                 .anyMatch(texte -> texte.contains("La cuadrilla compte 3 conquistadors"))
-                .anyMatch(texte -> texte.contains("1D6 conquistadors sont abattus"));
+                .anyMatch(texte -> texte.contains("1D6 : 6 → 1 "));
         assertThat(textes(execution))
                 .filteredOn(texte -> texte.equals("=== Corps à corps ==="))
                 .hasSize(2);
+    }
+
+    @Test
+    void leJetAleatoireAfficheLeResultatEtLeNombreRestant() {
+        MissionExecution execution = MissionExecution.start(missionDeCombat(), List.of(agentAvecArme()),
+                script(6, 10, 4), DEBUT);
+
+        assertThat(execution.advance(DEBUT.plusSeconds(1))).isFalse();
+        assertThat(textes(execution)).anyMatch(texte -> texte.endsWith(
+                "1D6 : 4 → 4 conquistadors sont abattus. Il reste 2 conquistadors."));
+        assertThat(textes(execution)).noneMatch(texte -> texte.contains("1D6 conquistadors"));
+        assertThat(execution.compteurs()).containsEntry("test-conquistadors", 2);
     }
 
     @Test
