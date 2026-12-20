@@ -190,7 +190,7 @@ final class RechercheArchePerdue {
                 .test(new TestAideMaitriseDuTesteur(Competence.RAGOT, -30, ARCHEOLOGIE, 20))
                 .succes(EffetReussite.builder()
                         .texteSimple("Les arrangeurs découvrent où est le médaillon, mais des conquistadors "
-                                + "venus pour la même chose les attendent sur place.")
+                                + "venus pour la même chose sont déjà sur place.")
                         .texteSuperieur("Les arrangeurs localisent rapidement le médaillon.")
                         .evenementSuivant(combat.entree())
                         .evenementSuivantSuperieur("medaillon-trouve-en-premier")
