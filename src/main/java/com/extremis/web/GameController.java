@@ -252,7 +252,8 @@ public class GameController {
                     mission.lieu().label(),
                     mission.lieu().latitude(),
                     mission.lieu().longitude(),
-                    mission));
+                    mission,
+                    missionEnvoyables(mission)));
         }
         for (Map.Entry<Long, EtatMission> e : missionsActives.entrySet()) {
             EtatMission etat = e.getValue();
@@ -267,9 +268,23 @@ public class GameController {
                     etat.execution.lieu().label(),
                     etat.execution.lieu().latitude(),
                     etat.execution.lieu().longitude(),
-                    definition));
+                    definition,
+                    definition == null || missionEnvoyables(definition)));
         }
         return liste;
+    }
+
+    /**
+     * Indique si au moins un arrangeur du roster est vivant, libre et
+     * accepte par la mission.
+     */
+    private boolean missionEnvoyables(Mission mission) {
+        Set<String> occupes = personnagesOccupes();
+        return game.roster().stream()
+                .anyMatch(c -> c.isAlive()
+                        && mission.accepte(c)
+                        && !occupes.contains(c.id())
+                        && !occupes.contains(c.name()));
     }
 
     private record CarteMarqueurView(

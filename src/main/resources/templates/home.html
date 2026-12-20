@@ -340,7 +340,8 @@
                     </label>
                   </th:block>
                 </div>
-                <button type="submit" class="bouton-recruter">Lancer la mission</button>
+                <button type="submit" class="bouton-recruter" th:disabled="${!m.envoyables}"
+                        th:attr="title=${!m.envoyables} ? 'Aucun arrangeur ne peut &#234;tre envoy&#233; &#224; cette mission' : null">Lancer la mission</button>
               </form>
             </div>
           </div>

@@ -9,7 +9,8 @@ import com.extremis.core.Mission;
  * cible vaut l'identifiant de la mission pour les disponibles et
  * l'identifiant d'execution pour les missions en cours ; definition est
  * la definition de la mission, ou null pour une mission en cours dont
- * la definition a disparu du catalogue.
+ * la definition a disparu du catalogue ; envoyables indique si au moins
+ * un arrangeur du roster peut etre envoye sur cette mission.
  */
 public record MissionListeView(
         String cible,
@@ -21,4 +22,5 @@ public record MissionListeView(
         String lieu,
         double latitude,
         double longitude,
-        Mission definition) {}
+        Mission definition,
+        boolean envoyables) {}

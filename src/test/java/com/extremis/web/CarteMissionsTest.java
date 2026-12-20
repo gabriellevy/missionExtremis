@@ -166,7 +166,16 @@ class CarteMissionsTest {
     void leBoutonLancerMissionEstStyliseCommeLeBoutonRecruter() throws Exception {
         String html = htmlOngletMissions();
 
-        assertThat(html).contains("class=\"bouton-recruter\">Lancer la mission</button>");
+        assertThat(html).contains("bouton-recruter");
+        assertThat(html).contains(">Lancer la mission</button>");
+    }
+
+    @Test
+    void leBoutonLancerMissionEstGriseAvecInfobulleQuandAucunArrangeurNEstEnvoyable() throws Exception {
+        String html = htmlOngletMissions();
+
+        assertThat(html).contains("disabled=\"disabled\"");
+        assertThat(html).contains("Aucun arrangeur ne peut être envoyé à cette mission");
     }
 
 }
