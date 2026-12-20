@@ -225,8 +225,8 @@ public final class BoitesEvenementsGeneriques {
                                 .evenementSuivant(bilan)
                                 .build())
                         .echec(EffetEchec.builder()
-                                .texteSimple("Les tirs manquent leurs cibles.")
-                                .evenementSuivant(corpsACorps)
+                                .texteSimple("Les tirs manquent leurs cibles et la cuadrilla riposte.")
+                                .evenementSuivant(chance)
                                 .build())
                         .build(),
                 EvtMission.builder(chance, "Sous les tirs de la cuadrilla")
