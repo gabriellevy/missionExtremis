@@ -71,8 +71,15 @@
     .en-mission { color: #e07040; font-style: italic; }
     .mission-carte { border: 1px solid #5a4a30; border-left: 4px solid #8a6a2e; border-radius: 6px; padding: 0.8rem 1rem; margin-bottom: 1rem; background: linear-gradient(180deg, #241c10 0%, #1c1710 100%); }
     .mission-carte:hover { border-left-color: #e0c060; }
+    .missions-liste { max-height: 624px; overflow-y: auto; padding-right: 0.4rem; }
+    .mission-entete-liste { display: flex; gap: 0.7rem; align-items: center; cursor: pointer; }
+    .illustration-mission-vignette { height: auto; max-height: 90px; max-width: 90px; width: auto; display: block; border: 1px solid #5a4a30; border-radius: 4px; flex-shrink: 0; }
+    .titre-mission-liste { margin: 0; color: #e0c060; font-size: 1rem; }
+    .titre-mission-liste:hover { color: #f0d080; }
+    .mission-detail { display: none; margin-top: 0.6rem; }
+    .mission-carte.ouverte .mission-detail { display: block; }
+    .mission-carte.ouverte { border-left-color: #e0c060; }
     .mission-entete { display: flex; gap: 1rem; align-items: flex-start; }
-    .illustration-mission { height: 150px; width: auto; display: block; border: 2px solid #5a4a30; border-radius: 6px; flex-shrink: 0; }
     .mission-lieu .cible-carte-mission { cursor: pointer; text-decoration: underline dotted; }
     .mission-lieu .cible-carte-mission:hover { color: #e0c060; }
     .champs-equipes label { display: inline-block; margin-right: 0.8rem; }
@@ -306,33 +313,41 @@
         </p>
       </div>
       <div th:if="${filtreExtremis == 'missions'}">
-        <h3>Missions disponibles</h3>
-        <div th:if="${missions.isEmpty()}">
-          <p><em>Aucune mission disponible : toutes sont en cours.</em></p>
-        </div>
-        <div class="mission-carte" th:each="m : ${missions}" th:attr="data-mission=${m.id()}">
-          <h4 th:text="${m.titre()}"></h4>
-          <div class="mission-entete" th:with="illustration=${illustrationsMissions.dataUri(m.id())}">
-            <img th:if="${illustration != null}" class="illustration-mission" th:src="${illustration}" th:alt="${m.titre()}"/>
-            <div>
-              <p class="mission-lieu">Lieu : <span class="cible-carte-mission" th:attr="data-cible=${m.id()}" th:text="${m.lieu().label()}"/></p>
-              <p th:text="${m.brief()}"/>
+        <h3>Missions</h3>
+        <p th:if="${missionsListe.isEmpty()}"><em>Aucune mission &#224; afficher pour le moment.</em></p>
+        <div class="missions-liste" th:if="${!missionsListe.isEmpty()}">
+          <div class="mission-carte" th:each="m : ${missionsListe}"
+               th:attr="data-mission=${m.cible}, data-categorie=${m.enCours ? 'mission-active' : 'mission'}">
+            <div class="mission-entete-liste" th:attr="data-cible=${m.cible}">
+              <img th:if="${m.illustration != null}" class="illustration-mission-vignette"
+                   th:src="${m.illustration}" th:alt="${m.titre}"/>
+              <h4 class="titre-mission-liste" th:text="${m.titre}"></h4>
+            </div>
+            <div class="mission-detail">
+              <p th:if="${m.terminee}"><em>Mission termin&#233;e</em></p>
+              <p th:if="${m.enCours and !m.terminee}"><em>Mission en cours</em></p>
+              <p class="mission-lieu">Lieu : <span class="cible-carte-mission" th:attr="data-cible=${m.cible}" th:text="${m.lieu}"/></p>
+              <p th:if="${m.brief != null}" th:text="${m.brief}"/>
+              <a th:if="${m.enCours}" th:href="@{/(onglet=${m.cible})}">Voir le d&#233;roulement de la mission</a>
+              <form th:if="${!m.enCours}" method="post" action="/mission/run">
+                <input type="hidden" name="missionId" th:value="${m.cible}"/>
+                <p class="message-limite-equipe" style="display:none; color: #e07040;"></p>
+                <div class="champs-equipes">
+                  <th:block th:each="c : ${roster}" th:if="${c.isAlive() and !rosterAvecMission.containsKey(c.name()) and m.definition.accepte(c)}">
+                    <label>
+                      <input type="checkbox" name="teamIds" th:value="${c.id()}"/>
+                      <span class="nom-personnage nom-personnage-survol" th:attr="data-nom=${c.name()}" th:text="${c.name()}"></span>
+                    </label>
+                  </th:block>
+                </div>
+                <button type="submit">Lancer la mission</button>
+              </form>
             </div>
           </div>
-          <form method="post" action="/mission/run">
-            <input type="hidden" name="missionId" th:value="${m.id()}"/>
-            <p class="message-limite-equipe" style="display:none; color: #e07040;"></p>
-            <div class="champs-equipes">
-              <th:block th:each="c : ${roster}" th:if="${c.isAlive() and !rosterAvecMission.containsKey(c.name()) and m.accepte(c)}">
-                <label>
-                  <input type="checkbox" name="teamIds" th:value="${c.id()}"/>
-                  <span class="nom-personnage nom-personnage-survol" th:attr="data-nom=${c.name()}" th:text="${c.name()}"></span>
-                </label>
-              </th:block>
-            </div>
-            <button type="submit">Lancer la mission</button>
-          </form>
         </div>
+        <p th:if="${!missionsListe.isEmpty()}" class="missions-message-vide" style="display:none">
+          <em>Aucune mission ne correspond au filtre de la carte.</em>
+        </p>
         <h3 th:if="${!roster.isEmpty()}">Arrangeurs envoyables</h3>
         <ul class="roster-liste" th:if="${!roster.isEmpty()}">
           <li th:each="c : ${roster}" th:if="${c.isAlive() and !rosterAvecMission.containsKey(c.name())}">
@@ -612,6 +627,53 @@
         caseCategorie.addEventListener('change', appliquerFiltreArrangeurs));
     appliquerFiltreArrangeurs();
   }
+  const cartesMissionsListe = document.querySelectorAll('.missions-liste .mission-carte[data-categorie]');
+  if (cartesMissionsListe.length) {
+    const messageVideMissions = document.querySelector('.missions-message-vide');
+    function ouvrirDetailMission(cible) {
+      let ouverte = false;
+      cartesMissionsListe.forEach(carte => {
+        const estCible = carte.dataset.mission === cible;
+        carte.classList.toggle('ouverte', estCible);
+        if (estCible) {
+          ouverte = true;
+        }
+      });
+      if (ouverte && window.centrerSurMission) {
+        window.centrerSurMission(cible);
+      }
+    }
+    function basculerDetailMission(cible) {
+      const carte = Array.from(cartesMissionsListe).find(c => c.dataset.mission === cible);
+      if (carte && carte.classList.contains('ouverte')) {
+        carte.classList.remove('ouverte');
+        return;
+      }
+      ouvrirDetailMission(cible);
+    }
+    window.ouvrirDetailMission = ouvrirDetailMission;
+    document.querySelectorAll('.missions-liste .mission-entete-liste').forEach(entete =>
+        entete.addEventListener('click', () => basculerDetailMission(entete.dataset.cible)));
+    function appliquerFiltreMissions() {
+      let visibles = 0;
+      cartesMissionsListe.forEach(carte => {
+        const caseCategorie = document.querySelector(
+            '#carte-categories input[data-categorie="' + carte.dataset.categorie + '"]');
+        const visible = caseCategorie != null && caseCategorie.checked;
+        carte.style.display = visible ? '' : 'none';
+        if (visible) {
+          visibles++;
+        }
+      });
+      if (messageVideMissions) {
+        messageVideMissions.style.display = visibles > 0 ? 'none' : 'block';
+      }
+    }
+    document.querySelectorAll(
+        '#carte-categories input[data-categorie="mission"], #carte-categories input[data-categorie="mission-active"]')
+        .forEach(caseCategorie => caseCategorie.addEventListener('change', appliquerFiltreMissions));
+    appliquerFiltreMissions();
+  }
   const journalMission = document.querySelector('.log-column .mission-log');
   if (journalMission) {
     const lignesTest = Array.from(journalMission.querySelectorAll('.ligne-journal'))
@@ -712,6 +774,9 @@
           if (cible) {
             cible.scrollIntoView({ behavior: 'smooth', block: 'center' });
             cible.classList.add('surbrillance');
+            if (window.ouvrirDetailMission) {
+              window.ouvrirDetailMission(donnees.dataset.cible);
+            }
           }
         } else if (type === 'mission-active') {
           window.location.href = window.location.origin + '/?onglet=' + donnees.dataset.cible;
