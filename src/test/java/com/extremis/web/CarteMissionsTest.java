@@ -162,4 +162,11 @@ class CarteMissionsTest {
         assertThat(html).contains("'#carte-categories input[data-categorie=\"mission\"], #carte-categories input[data-categorie=\"mission-active\"]'");
     }
 
+    @Test
+    void leBoutonLancerMissionEstStyliseCommeLeBoutonRecruter() throws Exception {
+        String html = htmlOngletMissions();
+
+        assertThat(html).contains("class=\"bouton-recruter\">Lancer la mission</button>");
+    }
+
 }
