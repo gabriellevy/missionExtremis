@@ -174,12 +174,7 @@ final class RechercheArchePerdue {
         return new Mission(
                 "recherche-arche-perdue",
                 "À la recherche de l’arche perdue",
-                "Des conquistadors recherchent une grande relique chrétienne perdue : "
-                        + "l’arche d’alliance des Israëlites. Les cathares et les templiers la revendiquent "
-                        + "et les zaporogues s’y intéressent aussi. Il faut la trouver avant les conquistadors, "
-                        + "l’emporter et la cacher dans la grande cave des reliques sous le Louvre. "
-                        + "Mission interdite aux personnages chrétiens et aux membres des coteries "
-                        + "conquistadors, cathares et templiers.",
+                "Des conquistadors sont à la recherche d’une grande relique chrétienne perdue : l’arche d’alliance des Israëlites. Cela fait déjà longtemps que plusieurs coteries à tendance chrétienne la revendiquent, en particulier les cathares et les templiers mais même les zaporogues s’y intéressent. Sa découverte et son accaparement par les conquistadors causerait de graves conflits. Trouvez la avant eux, emportez la et cachez la dans la grande cave des reliques sous le Louvre. ",
                 Lieu.TANIS,
                 List.of(Competence.RAGOT, Competence.PERIPLE, Competence.PERCEPTION,
                         Competence.DISCRETION, Competence.CHANCE, Competence.TIR,
