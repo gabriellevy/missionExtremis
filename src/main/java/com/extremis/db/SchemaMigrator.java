@@ -52,7 +52,26 @@ public class SchemaMigrator implements ApplicationRunner {
         ajouterColonneBigintSiAbsente("mission_executions", "jets_effectues");
         ajouterColonneBooleenneSiAbsente("characters", "recrute");
         marquerRecrutesExistants();
+        supprimerContrainteLieuSiPresente();
         attribuerLieuxAuHasardSiAbsents();
+    }
+
+    /**
+     * Hibernate 6 avait cree une contrainte CHECK characters_lieu_check avec
+     * l'ancienne liste de lieux (sans TANIS ni les lieux de la mission de
+     * l'arche perdue) : les inserts et updates de personnages tires au hasard
+     * vers ces nouveaux lieux echouent. On retire la contrainte, idempotent.
+     */
+    private void supprimerContrainteLieuSiPresente() {
+        Integer present = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM information_schema.table_constraints"
+                        + " WHERE lower(table_name) = 'characters' AND constraint_name = 'characters_lieu_check'",
+                Integer.class);
+        if (present == null || present == 0) {
+            return;
+        }
+        jdbc.execute("ALTER TABLE characters DROP CONSTRAINT characters_lieu_check");
+        log.info("Contrainte characters_lieu_check supprimee (ancienne liste de lieux)");
     }
 
     /**

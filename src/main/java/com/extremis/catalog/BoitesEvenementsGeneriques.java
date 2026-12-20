@@ -225,8 +225,8 @@ public final class BoitesEvenementsGeneriques {
                                 .evenementSuivant(bilan)
                                 .build())
                         .echec(EffetEchec.builder()
-                                .texteSimple("Les tirs manquent leurs cibles.")
-                                .evenementSuivant(corpsACorps)
+                                .texteSimple("Les tirs manquent leurs cibles et la cuadrilla riposte.")
+                                .evenementSuivant(chance)
                                 .build())
                         .build(),
                 EvtMission.builder(chance, "Sous les tirs de la cuadrilla")
@@ -277,15 +277,18 @@ public final class BoitesEvenementsGeneriques {
     }
 
     /**
-     * Un personnage possede une arme de tir (fusil, carabine,
-     * pistolet, revolver, arquebuse, mousquet...) dans son inventaire.
+     * Un personnage possede une arme à feu (fusil, fusil à pompe,
+     * carabine, pistolet, revolver, arquebuse, mousquet...) dans
+     * son inventaire : le fusil à pompe silencieux de Chigur et le
+     * pistolet de Pavel Kortchagine comptent tous deux comme armes
+     * à feu.
      */
     public static boolean aUneArmeDeTir(Character personnage) {
         return personnage.inventory().stream().anyMatch(item -> {
             String i = item.toLowerCase();
             return i.contains("fusil") || i.contains("carabine") || i.contains("pistolet")
                     || i.contains("revolver") || i.contains("arquebuse") || i.contains("mousquet")
-                    || i.contains("arme de tir");
+                    || i.contains("arme de tir") || i.contains("arme à feu");
         });
     }
 }

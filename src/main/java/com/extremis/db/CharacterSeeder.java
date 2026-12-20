@@ -141,6 +141,15 @@ public class CharacterSeeder implements ApplicationRunner {
             log.info("Vitalité et sang-froid de Chigur corrigés (17/19)");
             ajoute[0] = true;
         });
+        repository.findById("seed-13")
+                .filter(c -> c.getInventory().stream().noneMatch(i -> "Fusil à pompe silencieux".equals(i.getLabel())))
+                .ifPresent(c -> {
+                    c.getInventory().removeIf(i -> "Pistolet".equals(i.getLabel()));
+                    c.addItem("Fusil à pompe silencieux");
+                    repository.save(c);
+                    log.info("Fusil à pompe silencieux de Chigur ajoute a son inventaire");
+                    ajoute[0] = true;
+                });
     }
 
     private void genereChigur() {
@@ -157,6 +166,7 @@ public class CharacterSeeder implements ApplicationRunner {
                     + "inquiétante incarnation de la mort qu’il vaudrait probablement mieux éliminer qu’employer, mais pour une raison inconnue les "
                     + "routines prédictives affirment que son existence favorise l’équilibre de la constitution. Donc il est malheureusement là pour "
                     + "rester.");
+            c.addItem("Fusil à pompe silencieux");
             c.setVitaliteDepart(17);
             c.setVitalite(17);
             c.setSangFroidDepart(19);
