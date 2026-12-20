@@ -153,6 +153,12 @@ public final class MissionExecution {
     public void reprendre(String evenementId, java.time.Instant heureEffet,
                           java.util.Map<String, Integer> ajustements,
                           List<LigneJournal> historique) {
+        reprendre(evenementId, heureEffet, ajustements, historique, Map.of());
+    }
+
+    public void reprendre(String evenementId, java.time.Instant heureEffet,
+                          java.util.Map<String, Integer> ajustements,
+                          List<LigneJournal> historique, Map<String, Integer> compteurs) {
         if (evenementId == null || finished) {
             return;
         }
@@ -160,6 +166,7 @@ public final class MissionExecution {
         this.heureEffetCourant = heureEffet;
         this.attenteEffet = true;
         etat.restaurerAjustements(ajustements);
+        etat.restaurerCompteurs(compteurs);
         // l'historique du journal est recharge depuis la base : on le
         // restaure tel quel pour que les nouvelles lignes s'y ajoutent
         // a la suite sans re-publier les introductions deja affichees
@@ -174,6 +181,10 @@ public final class MissionExecution {
 
     public java.util.Map<String, Integer> ajustementsDifficulte() {
         return etat.snapshotAjustements();
+    }
+
+    public Map<String, Integer> compteurs() {
+        return etat.snapshotCompteurs();
     }
 
     public boolean isFinished() {
@@ -243,6 +254,7 @@ public final class MissionExecution {
         int evenementsResolus;
         int tailleJournal;
         Map<String, Integer> ajustements;
+        Map<String, Integer> compteurs;
         List<Character.EtatPersonnage> etatEquipe;
     }
 
@@ -255,6 +267,7 @@ public final class MissionExecution {
         s.evenementsResolus = evenementsResolus;
         s.tailleJournal = logLines.size();
         s.ajustements = etat.snapshotAjustements();
+        s.compteurs = etat.snapshotCompteurs();
         s.etatEquipe = new ArrayList<>();
         for (Character c : team) {
             s.etatEquipe.add(c.etatActuel());
@@ -303,6 +316,7 @@ public final class MissionExecution {
             logLines.remove(logLines.size() - 1);
         }
         etat.restaurerAjustements(s.ajustements);
+        etat.restaurerCompteurs(s.compteurs);
         for (int i = 0; i < team.size() && i < s.etatEquipe.size(); i++) {
             team.get(i).restaurer(s.etatEquipe.get(i));
         }

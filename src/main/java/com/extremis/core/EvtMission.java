@@ -31,11 +31,17 @@ public final class EvtMission {
     private final Predicate<Character> testeurFiltre;
     private final List<Branche> branches;
     private final List<BrancheEtat> branchesEtat;
+    private final boolean reussiteSiAuMoinsUnSucces;
+    private final InitialisationCompteur initialisationCompteur;
 
     /**
      * Degats aleatoires expreses en des (par exemple 2D10 de vitalite).
      */
     public record DesDegats(int nombreDeDes, int faces) {}
+
+    public record InitialisationCompteur(String nom, DesDegats des, String texte) {}
+
+    public record RetraitCompteur(String nom, int valeurFixe, DesDegats desAleatoires) {}
 
     /**
      * Un evenement de branchement (wiki, page "Missions") : selon la
@@ -63,11 +69,16 @@ public final class EvtMission {
             String recompense,
             Integer ajustementDifficulte,
             List<String> evenementsAjustes,
-            String evenementSuivant) {
+            String evenementSuivant,
+            String texteSuperieur,
+            String evenementSuivantSuperieur,
+            RetraitCompteur retraitCompteur,
+            RetraitCompteur retraitCompteurSuperieur) {
 
         public EffetReussite(String texteCritique, String texteSimple, String recompense,
                              String evenementSuivant) {
-            this(texteCritique, texteSimple, recompense, null, List.of(), evenementSuivant);
+            this(texteCritique, texteSimple, recompense, null, List.of(), evenementSuivant,
+                    null, null, null, null);
         }
 
         public static Builder builder() {
@@ -81,6 +92,10 @@ public final class EvtMission {
             private Integer ajustementDifficulte;
             private List<String> evenementsAjustes = new ArrayList<>();
             private String evenementSuivant;
+            private String texteSuperieur;
+            private String evenementSuivantSuperieur;
+            private RetraitCompteur retraitCompteur;
+            private RetraitCompteur retraitCompteurSuperieur;
 
             public Builder texteCritique(String texte) {
                 this.texteCritique = texte;
@@ -89,6 +104,11 @@ public final class EvtMission {
 
             public Builder texteSimple(String texte) {
                 this.texteSimple = texte;
+                return this;
+            }
+
+            public Builder texteSuperieur(String texte) {
+                this.texteSuperieur = texte;
                 return this;
             }
 
@@ -113,9 +133,27 @@ public final class EvtMission {
                 return this;
             }
 
+            public Builder evenementSuivantSuperieur(String id) {
+                this.evenementSuivantSuperieur = id;
+                return this;
+            }
+
+            public Builder retraitCompteur(String nom, int valeur) {
+                this.retraitCompteur = new RetraitCompteur(nom, valeur, null);
+                return this;
+            }
+
+            public Builder retraitCompteurAleatoireSuperieur(String nom, int nombreDeDes, int faces) {
+                this.retraitCompteurSuperieur = new RetraitCompteur(nom, 0,
+                        new DesDegats(nombreDeDes, faces));
+                return this;
+            }
+
             public EffetReussite build() {
                 return new EffetReussite(texteCritique, texteSimple, recompense,
-                        ajustementDifficulte, List.copyOf(evenementsAjustes), evenementSuivant);
+                        ajustementDifficulte, List.copyOf(evenementsAjustes), evenementSuivant,
+                        texteSuperieur, evenementSuivantSuperieur, retraitCompteur,
+                        retraitCompteurSuperieur);
             }
         }
     }
@@ -133,7 +171,11 @@ public final class EvtMission {
             Integer ajustementDifficulte,
             String evenementAjuste,
             String evenementSuivant,
-            String evenementSuivantCritique) {
+            String evenementSuivantCritique,
+            String texteSuperieur,
+            DesDegats degatsAleatoiresSuperieur,
+            String evenementSuivantSuperieur,
+            boolean exclureJoueurSystematiquement) {
 
         public static Builder builder() {
             return new Builder();
@@ -153,6 +195,10 @@ public final class EvtMission {
             private String evenementAjuste;
             private String evenementSuivant;
             private String evenementSuivantCritique;
+            private String texteSuperieur;
+            private DesDegats degatsAleatoiresSuperieur;
+            private String evenementSuivantSuperieur;
+            private boolean exclureJoueurSystematiquement;
 
             public Builder texteSimple(String texte) {
                 this.texteSimple = texte;
@@ -161,6 +207,11 @@ public final class EvtMission {
 
             public Builder texteCritique(String texte) {
                 this.texteCritique = texte;
+                return this;
+            }
+
+            public Builder texteSuperieur(String texte) {
+                this.texteSuperieur = texte;
                 return this;
             }
 
@@ -184,6 +235,11 @@ public final class EvtMission {
                 return this;
             }
 
+            public Builder degatsAleatoiresSuperieur(int nombreDeDes, int faces) {
+                this.degatsAleatoiresSuperieur = new DesDegats(nombreDeDes, faces);
+                return this;
+            }
+
             public Builder degatsAleatoiresMembreAuHasard(int nombreDeDes, int faces) {
                 this.degatsAleatoiresMembreAuHasard = new DesDegats(nombreDeDes, faces);
                 return this;
@@ -196,6 +252,11 @@ public final class EvtMission {
 
             public Builder exclureJoueur() {
                 this.exclureJoueur = true;
+                return this;
+            }
+
+            public Builder exclureJoueurSystematiquement() {
+                this.exclureJoueurSystematiquement = true;
                 return this;
             }
 
@@ -220,6 +281,11 @@ public final class EvtMission {
                 return this;
             }
 
+            public Builder evenementSuivantSuperieur(String id) {
+                this.evenementSuivantSuperieur = id;
+                return this;
+            }
+
             public Builder evenementAjuste(String id) {
                 this.evenementAjuste = id;
                 return this;
@@ -228,7 +294,9 @@ public final class EvtMission {
             public EffetEchec build() {
                 return new EffetEchec(texteSimple, texteCritique, degats, degatsCritique, degatsAleatoires,
                         degatsAleatoiresCritique, degatsAleatoiresMembreAuHasard, perteSangFroid, exclureJoueur,
-                        ajustementDifficulte, evenementAjuste, evenementSuivant, evenementSuivantCritique);
+                        ajustementDifficulte, evenementAjuste, evenementSuivant, evenementSuivantCritique,
+                        texteSuperieur, degatsAleatoiresSuperieur, evenementSuivantSuperieur,
+                        exclureJoueurSystematiquement);
             }
         }
     }
@@ -249,6 +317,8 @@ public final class EvtMission {
         this.testeurFiltre = builder.testeurFiltre;
         this.branches = List.copyOf(builder.branches);
         this.branchesEtat = List.copyOf(builder.branchesEtat);
+        this.reussiteSiAuMoinsUnSucces = builder.reussiteSiAuMoinsUnSucces;
+        this.initialisationCompteur = builder.initialisationCompteur;
     }
 
     public String id() { return id; }
@@ -273,6 +343,10 @@ public final class EvtMission {
     public Optional<Predicate<Character>> testeurFiltre() { return Optional.ofNullable(testeurFiltre); }
     public List<Branche> branches() { return branches; }
     public List<BrancheEtat> branchesEtat() { return branchesEtat; }
+    public boolean reussiteSiAuMoinsUnSucces() { return reussiteSiAuMoinsUnSucces; }
+    public Optional<InitialisationCompteur> initialisationCompteur() {
+        return Optional.ofNullable(initialisationCompteur);
+    }
 
     public static Builder builder(String id, String titre) {
         return new Builder(id, titre);
@@ -294,6 +368,8 @@ public final class EvtMission {
         private Predicate<Character> testeurFiltre;
         private List<Branche> branches = new ArrayList<>();
         private List<BrancheEtat> branchesEtat = new ArrayList<>();
+        private boolean reussiteSiAuMoinsUnSucces;
+        private InitialisationCompteur initialisationCompteur;
 
         private Builder(String id, String titre) {
             this.id = id;
@@ -322,6 +398,17 @@ public final class EvtMission {
 
         public Builder testPourTous() {
             this.testPourTous = true;
+            return this;
+        }
+
+        public Builder reussiteSiAuMoinsUnSucces() {
+            this.reussiteSiAuMoinsUnSucces = true;
+            return this;
+        }
+
+        public Builder initialiserCompteurAleatoire(String nom, int nombreDeDes, int faces, String texte) {
+            this.initialisationCompteur = new InitialisationCompteur(nom,
+                    new DesDegats(nombreDeDes, faces), texte);
             return this;
         }
 

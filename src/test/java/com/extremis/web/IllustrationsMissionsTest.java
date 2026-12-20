@@ -20,6 +20,13 @@ class IllustrationsMissionsTest {
     }
 
     @Test
+    void laMissionDeLarchePerdueRenvoieSonIllustration() {
+        String uri = illustrations.dataUri("recherche-arche-perdue");
+
+        assertThat(uri).startsWith("data:image/jpeg;base64,");
+    }
+
+    @Test
     void uneMissionSansIllustrationNeRenvoieRien() {
         assertThat(illustrations.dataUri("mission-inconnue")).isNull();
     }

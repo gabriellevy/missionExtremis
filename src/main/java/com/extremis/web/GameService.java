@@ -208,6 +208,10 @@ public class GameService {
             for (com.extremis.db.ExecutionAjustementEntity a : entity.getAjustements()) {
                 ajustements.put(a.getEvenementId(), a.getAjustement());
             }
+            java.util.Map<String, Integer> compteurs = new java.util.LinkedHashMap<>();
+            for (com.extremis.db.ExecutionCompteurEntity c : entity.getCompteurs()) {
+                compteurs.put(c.getNomCompteur(), c.getValeur());
+            }
             List<LigneJournal> historique = entity.getLogLines().stream()
                     .map(l -> {
                         com.extremis.core.TypeLigne type = "titre".equals(l.getType())
@@ -223,7 +227,7 @@ public class GameService {
                     })
                     .toList();
             execution.reprendre(entity.getEvenementCourant(), entity.getHeureEffetCourant(),
-                    ajustements, historique);
+                    ajustements, historique, compteurs);
         }
         return Optional.of(execution);
     }
@@ -310,6 +314,7 @@ public class GameService {
             entity.setJetsEffectues(seeded.getJetsEffectues());
         }
         execution.ajustementsDifficulte().forEach(entity::addAjustement);
+        entity.remplacerCompteurs(execution.compteurs());
         List<LigneJournal> lignes = execution.logLines();
         while (entity.getLogLines().size() > lignes.size()) {
             entity.getLogLines().remove(entity.getLogLines().size() - 1);

@@ -62,6 +62,10 @@ public class MissionExecutionEntity {
     @org.hibernate.annotations.OnDelete(action = org.hibernate.annotations.OnDeleteAction.CASCADE)
     private List<ExecutionAjustementEntity> ajustements = new ArrayList<>();
 
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, mappedBy = "execution")
+    @org.hibernate.annotations.OnDelete(action = org.hibernate.annotations.OnDeleteAction.CASCADE)
+    private List<ExecutionCompteurEntity> compteurs = new ArrayList<>();
+
     public MissionExecutionEntity() {}
 
     public MissionExecutionEntity(String missionId, String missionTitle, Instant startedAt) {
@@ -82,6 +86,7 @@ public class MissionExecutionEntity {
     public boolean isReussie() { return reussie; }
     public long getJetsEffectues() { return jetsEffectues == null ? 0L : jetsEffectues; }
     public List<ExecutionAjustementEntity> getAjustements() { return ajustements; }
+    public List<ExecutionCompteurEntity> getCompteurs() { return compteurs; }
     public List<ExecutionTeamMemberEntity> getTeam() { return team; }
     public List<ExecutionLogLineEntity> getLogLines() { return logLines; }
 
@@ -100,6 +105,20 @@ public class MissionExecutionEntity {
                 .ifPresentOrElse(
                         a -> a.setAjustement(ajustement),
                         () -> ajustements.add(new ExecutionAjustementEntity(this, evenementId, ajustement)));
+    }
+
+    public void addCompteur(String nomCompteur, int valeur) {
+        compteurs.stream()
+                .filter(c -> nomCompteur.equals(c.getNomCompteur()))
+                .findFirst()
+                .ifPresentOrElse(
+                        c -> c.setValeur(valeur),
+                        () -> compteurs.add(new ExecutionCompteurEntity(this, nomCompteur, valeur)));
+    }
+
+    public void remplacerCompteurs(java.util.Map<String, Integer> valeurs) {
+        compteurs.clear();
+        valeurs.forEach(this::addCompteur);
     }
 
     public void addLogLine(String line) {

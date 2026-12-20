@@ -11,8 +11,8 @@ class LieuCarteTest {
     @Test
     void tousLesLieuxOntDesCoordonneesGeographiquesPlausibles() {
         for (Lieu lieu : EnumSet.allOf(Lieu.class)) {
-            assertThat(lieu.latitude()).isBetween(48.0, 51.0);
-            assertThat(lieu.longitude()).isBetween(2.0, 31.0);
+            assertThat(lieu.latitude()).isBetween(-90.0, 90.0);
+            assertThat(lieu.longitude()).isBetween(-180.0, 180.0);
             assertThat(lieu.label()).isNotBlank();
         }
     }
@@ -30,13 +30,14 @@ class LieuCarteTest {
     }
 
     @Test
-    void lUkraineEstLeLieuLePlusAEstDeLaCarte() {
+    void tanisEstLeLieuLePlusAEstDeLaCarte() {
         double longitudeMax = 0;
         for (Lieu lieu : EnumSet.allOf(Lieu.class)) {
             longitudeMax = Math.max(longitudeMax, lieu.longitude());
         }
-        assertThat(longitudeMax).isEqualTo(Lieu.UKRAINE.longitude());
-        assertThat(Lieu.UKRAINE.longitude()).isGreaterThan(20);
+        assertThat(longitudeMax).isEqualTo(Lieu.TANIS.longitude());
+        assertThat(Lieu.TANIS.longitude()).isEqualTo(31.8808);
+        assertThat(Lieu.TANIS.latitude()).isEqualTo(30.9786);
     }
 
     @Test

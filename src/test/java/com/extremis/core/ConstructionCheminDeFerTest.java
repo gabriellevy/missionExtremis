@@ -95,7 +95,7 @@ class ConstructionCheminDeFerTest {
         // puis le corps a corps abat les bandits
         Mission mission = Missions.constructionDeCheminDeFerRapide();
         MissionExecution execution = MissionExecution.start(mission, List.of(agent),
-                script(1, 1, 1, 100, 100, 1, 1, 1, 1, 1), START);
+                script(1, 1, 1, 100, 100, 1, 2, 2, 2, 1), START);
 
         assertThat(execution.advance(START.plus(Duration.ofDays(1)))).isTrue();
         assertThat(execution.isReussie()).isTrue();

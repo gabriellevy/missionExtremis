@@ -20,6 +20,7 @@ public final class Character {
     private boolean alive = true;
     private boolean excluDeLAventure = false;
     private Lieu lieu;
+    private String coterie;
 
     public static final int VITALITE_DEFAUT = 10;
     public static final int SANG_FROID_DEFAUT = 10;
@@ -48,6 +49,7 @@ public final class Character {
 
     public boolean isExclu() { return excluDeLAventure; }
     public Lieu lieu() { return lieu; }
+    public String coterie() { return coterie; }
     public List<Trait> traits() { return traits; }
     public List<String> specialites() { return specialites; }
     public List<String> maitrises() { return maitrises; }
@@ -77,6 +79,11 @@ public final class Character {
 
     public Character withLieu(Lieu lieu) {
         this.lieu = lieu;
+        return this;
+    }
+
+    public Character withCoterie(String coterie) {
+        this.coterie = coterie;
         return this;
     }
 

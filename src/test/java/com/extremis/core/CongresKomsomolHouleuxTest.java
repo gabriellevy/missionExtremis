@@ -70,9 +70,15 @@ class CongresKomsomolHouleuxTest {
 
     @Test
     void lechecDeTousLesTestsProvoqueLaBagarreGeneralePuisLEchec() {
-        Character alice = agent();
-        Character bob = agent("b", "Bob");
-        Character carole = agent("c", "Carole");
+        Character alice = agent().withSkill(Competence.RAGOT, -50)
+                .withSkill(Competence.ELOQUENCE, -50).withSkill(Competence.INTIMIDATION, -50)
+                .withSkill(Competence.BAGARRE, -50);
+        Character bob = agent("b", "Bob").withSkill(Competence.RAGOT, -50)
+                .withSkill(Competence.ELOQUENCE, -50).withSkill(Competence.INTIMIDATION, -50)
+                .withSkill(Competence.BAGARRE, -50);
+        Character carole = agent("c", "Carole").withSkill(Competence.RAGOT, -50)
+                .withSkill(Competence.ELOQUENCE, -50).withSkill(Competence.INTIMIDATION, -50)
+                .withSkill(Competence.BAGARRE, -50);
         // tous les tests échouent : chaque arrangeur rate la bagarre
         // (test pour chacun, 1D10 de dégâts) et le congrès échoue
         Mission mission = Missions.congresKomsomolHouleuxRapide();
