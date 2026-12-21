@@ -566,7 +566,7 @@ public class GameController {
             return "redirect:/?onglet=" + id;
         }
         etat.execution.corrigerDernierTestEnReussite(maintenant(etat));
-        game.saveProgress(etat.entity, etat.execution, maintenant(etat));
+        etat.entity = game.saveProgress(etat.entity, etat.execution, maintenant(etat));
         synchroniserJournal(etat);
         terminerMissionSiFinie(etat);
         return "redirect:/?onglet=" + id;
@@ -603,7 +603,7 @@ public class GameController {
             return "redirect:/?onglet=" + id;
         }
         etat.execution.remplacerMembre(index, remplacant);
-        game.saveProgress(etat.entity, etat.execution, maintenant(etat));
+        etat.entity = game.saveProgress(etat.entity, etat.execution, maintenant(etat));
         synchroniserJournal(etat);
         return "redirect:/?onglet=" + id;
     }
@@ -680,7 +680,7 @@ public class GameController {
             log.info("Tick : {} evenement(s) resolu(s)", lines.size() - etat.lignesPubliees);
             etat.lignesPubliees = lines.size();
         }
-        game.saveProgress(etat.entity, etat.execution, maintenant(etat));
+        etat.entity = game.saveProgress(etat.entity, etat.execution, maintenant(etat));
         terminerMissionSiFinie(etat);
     }
 
