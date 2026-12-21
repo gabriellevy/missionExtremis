@@ -168,13 +168,17 @@ public class GameService {
     }
 
     @Transactional
-    public void saveProgress(MissionExecutionEntity entity, MissionExecution execution, Instant now) {
+    public MissionExecutionEntity saveProgress(MissionExecutionEntity entity, MissionExecution execution, Instant now) {
         syncProgress(entity, execution);
         // les blessures et pertes de sang-froid sont repercutees sur le
         // roster en temps reel, des le tick, et pas seulement en fin de
         // mission : la fiche du personnage suit l'etat courant de la mission
         syncEquipeRoster(entity);
-        executions.save(entity);
+        // l'entite passee par le controleur est detachee : les lignes de
+        // journal ajoutees depuis la transaction precedente n'ont pas d'id,
+        // et merge les reinsertirait a chaque sauvegarde ; on rend
+        // l'instance geree pour que l'appelant la remplace par elle
+        return executions.save(entity);
     }
 
     @Transactional
