@@ -7,6 +7,8 @@ public record OngletMissionView(
         Long id,
         String titre,
         String lieu,
+        String illustration,
+        String description,
         List<LigneJournalView> journal,
         List<TeamMemberView> equipe,
         String tempsAvantProchainEvenement,
