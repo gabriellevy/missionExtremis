@@ -110,13 +110,26 @@ public class GameController {
                           @RequestParam(required = false) String filtre) {
         game.gagnerJokerQuotidien(Instant.now());
         rechargerMissionsActives();
+        if (onglet != null && !ONGLET_ACCUEIL.equals(onglet)
+                && !"personnages".equals(onglet) && !"missions".equals(onglet)) {
+            try {
+                EtatMission etatOnglet = missionsActives.get(Long.parseLong(onglet));
+                if (etatOnglet != null && !etatOnglet.fini && !etatOnglet.execution.isFinished()) {
+                    tickMission(etatOnglet);
+                }
+            } catch (NumberFormatException ignored) {
+            }
+        }
         List<OngletMissionView> onglets = new ArrayList<>();
         for (Map.Entry<Long, EtatMission> e : missionsActives.entrySet()) {
             EtatMission etat = e.getValue();
+            Mission definition = missionDefinition(etat.entity.getMissionId());
             onglets.add(new OngletMissionView(
                     e.getKey(),
                     etat.entity.getMissionTitle(),
                     etat.execution.lieu().label(),
+                    definition == null ? null : illustrationsMissions.dataUri(definition.id()),
+                    definition == null ? null : definition.brief(),
                     etat.journal,
                     missionTeam(etat),
                     etat.fini ? null : tempsAvantProchainEvenement(etat),

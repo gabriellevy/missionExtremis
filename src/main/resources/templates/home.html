@@ -25,12 +25,15 @@
     .tab.onglet-principal:hover { color: #f5e0a0; border-color: #e0c060; }
     .tab.onglet-principal.active { background: linear-gradient(180deg, #7a5a1e 0%, #5a3d10 100%); color: #14100c; border-color: #e0c060; text-shadow: none; box-shadow: inset 0 1px 0 rgba(255,235,180,0.6), 0 4px 10px rgba(0,0,0,0.6); }
     .mission-layout { display: flex; gap: 1.5rem; align-items: flex-start; }
-    .team-column { flex: 0 0 auto; display: grid; grid-template-columns: repeat(2, auto); grid-auto-rows: auto; gap: 0.75rem; }
+    .team-column { flex: 0 0 auto; display: flex; flex-direction: column; gap: 0.75rem; }
     .log-column { flex: 1; min-width: 0; }
-    .portrait-wrap { position: relative; display: inline-block; margin: 0 auto; }
-    .portrait { height: 250px; width: auto; display: block; border: 2px solid #5a4a30; border-radius: 6px; }
+    .portrait-wrap { position: relative; }
+    .portrait-rang { display: flex; gap: 0.6rem; align-items: flex-start; }
+    .portrait { height: 175px; width: 140px; object-fit: cover; display: block; border: 2px solid #5a4a30; border-radius: 6px; flex-shrink: 0; }
     .portrait.dead { filter: grayscale(1); border-color: #7a1f1f; }
-    .portrait-name { text-align: center; font-size: 0.85rem; margin-top: 0.25rem; }
+    .portrait-infos { min-width: 0; }
+    .portrait-name { text-align: left; font-size: 1.1rem; font-weight: bold; color: #e0c060; margin: 0 0 0.3rem; }
+    .portrait-etat { margin: 0.15rem 0; font-size: 0.85rem; }
     .arrangeurs-liste { display: flex; flex-direction: column; gap: 0.8rem; }
     .arrangeur-carte { display: flex; gap: 0.9rem; align-items: flex-start; border: 1px solid #5a4a30; border-radius: 6px; padding: 0.6rem; background: linear-gradient(180deg, #241c10 0%, #1c1710 100%); }
     .arrangeur-portrait { height: 150px; width: auto; display: block; border: 2px solid #5a4a30; border-radius: 6px; cursor: pointer; }
@@ -81,6 +84,12 @@
     .mission-carte.ouverte .mission-detail { display: block; }
     .mission-carte.ouverte { border-left-color: #e0c060; }
     .mission-entete { display: flex; gap: 1rem; align-items: flex-start; }
+    .mission-entete-active { display: flex; gap: 1rem; align-items: flex-start; margin-bottom: 0.4rem; }
+    .illustration-mission-active { max-width: 180px; max-height: 180px; width: auto; height: auto; display: block; border: 1px solid #5a4a30; border-radius: 4px; flex-shrink: 0; }
+    .mission-infos-active { min-width: 0; }
+    .mission-infos-active .mission-lieu { margin: 0 0 0.3rem; font-size: 1.15rem; }
+    .mission-infos-active .mission-lieu strong { color: #e0c060; }
+    .mission-description { margin: 0; font-style: italic; color: #bfae8d; }
     .mission-lieu .cible-carte-mission { cursor: pointer; text-decoration: underline dotted; }
     .mission-lieu .cible-carte-mission:hover { color: #e0c060; }
     .champs-equipes label { display: inline-block; margin-right: 0.8rem; }
@@ -392,7 +401,14 @@
 </section>
 
 <section th:if="${ongletActif != null}" th:with="m = ${ongletActif}">
-  <p class="mission-lieu">Lieu : <span th:text="${m.lieu}"/></p>
+  <div class="mission-entete-active">
+    <img th:if="${m.illustration != null}" class="illustration-mission-active"
+         th:src="${m.illustration}" th:alt="${m.titre}"/>
+    <div class="mission-infos-active">
+      <p class="mission-lieu"><strong th:text="${m.lieu}"/></p>
+      <p class="mission-description" th:if="${m.description != null}" th:text="${m.description}"/>
+    </div>
+  </div>
   <h2 th:if="${m.terminee}">Mission termin&#233;e</h2>
   <p>
     <th:block th:if="${modeDebug}">
@@ -406,10 +422,16 @@
   <div class="mission-layout">
     <div class="team-column">
       <div class="portrait-wrap cible-profil" th:each="p : ${m.equipe}" th:attr="data-nom=${p.name()}">
-        <img th:src="${portraitService.dataUri(p.name(), p.alive())}"
-             th:alt="${p.name()}"
-             th:class="'portrait cible-profil' + (${p.alive()} ? '' : ' dead')"/>
-        <div class="portrait-name nom-personnage cible-profil" th:attr="data-nom=${p.name()}" th:text="${p.name()}"/>
+        <div class="portrait-rang">
+          <img th:src="${portraitService.dataUri(p.name(), p.alive())}"
+               th:alt="${p.name()}"
+               th:class="'portrait cible-profil' + (${p.alive()} ? '' : ' dead')"/>
+          <div class="portrait-infos">
+            <div class="portrait-name nom-personnage cible-profil" th:attr="data-nom=${p.name()}" th:text="${p.name()}"/>
+            <p class="portrait-etat" th:text="'Vitalit&#233; : ' + ${p.vitalite} + ' / ' + ${p.vitaliteDepart}"/>
+            <p class="portrait-etat" th:text="'Sang-froid : ' + ${p.sangFroid} + ' / ' + ${p.sangFroidDepart}"/>
+          </div>
+        </div>
         <form th:if="${jokers > 0 and !m.terminee and !m.remplacants.isEmpty()}" method="post"
               th:action="@{/mission/{id}/joker/remplacer(id=${m.id})}" class="form-remplacer">
           <input type="hidden" name="membreId" th:value="${p.id()}"/>
@@ -548,9 +570,14 @@
       }));
   document.querySelectorAll('.decompte').forEach(el => {
     let restant = parseInt(el.dataset.secondes, 10);
+    let rechargementProgramme = false;
     setInterval(() => {
       restant = Math.max(0, restant - 1);
       el.textContent = formaterDecompte(restant);
+      if (restant === 0 && !rechargementProgramme) {
+        rechargementProgramme = true;
+        setTimeout(() => window.location.reload(), 1500);
+      }
     }, 1000);
   });
   const MAX_ARRANGEURS = 4;
