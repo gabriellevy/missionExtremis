@@ -73,6 +73,7 @@
     .mission-carte:hover { border-left-color: #e0c060; }
     .missions-liste { max-height: 624px; overflow-y: auto; padding-right: 0.4rem; }
     .mission-entete-liste { display: flex; gap: 0.7rem; align-items: center; cursor: pointer; }
+    .mission-entete-accueil { display: flex; gap: 0.7rem; align-items: center; }
     .illustration-mission-vignette { height: auto; max-height: 90px; max-width: 90px; width: auto; display: block; border: 1px solid #5a4a30; border-radius: 4px; flex-shrink: 0; }
     .titre-mission-liste { margin: 0; color: #e0c060; font-size: 1rem; }
     .titre-mission-liste:hover { color: #f0d080; }
@@ -367,7 +368,11 @@
       <h2>Missions en cours ou termin&#233;es</h2>
       <p th:if="${missionsAccueil.isEmpty()}"><em>Aucune mission en cours ou termin&#233;e pour le moment.</em></p>
       <div class="mission-carte" th:each="m : ${missionsAccueil}">
-        <h3><a th:href="@{/(onglet=${m.id})}" th:text="${m.titre}"></a></h3>
+        <div class="mission-entete-accueil">
+          <img th:if="${m.illustration != null}" class="illustration-mission-vignette"
+               th:src="${m.illustration}" th:alt="${m.titre}"/>
+          <h3><a th:href="@{/(onglet=${m.id})}" th:text="${m.titre}"></a></h3>
+        </div>
         <p th:if="${m.terminee}"><em>Mission termin&#233;e</em></p>
         <p th:if="${!m.terminee}"><em>Mission en cours</em></p>
         <div class="mission-log" th:if="${!m.evenementsRecents.isEmpty()}">

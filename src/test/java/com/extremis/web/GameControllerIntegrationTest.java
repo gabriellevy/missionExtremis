@@ -49,6 +49,14 @@ class GameControllerIntegrationTest {
                         .string(org.hamcrest.Matchers.containsString("Wiki Extremis")));
     }
 
+    @org.junit.jupiter.api.Test
+    void laRacineSansOngletAfficheLAccueilParDefaut() throws Exception {
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                        .string(org.hamcrest.Matchers.containsString("Wiki Extremis")));
+    }
+
     @Test
     void reinitialisationUsineSupprimeLesActionsUtilisateur() {
         controller.recrutementRapide("Alice");

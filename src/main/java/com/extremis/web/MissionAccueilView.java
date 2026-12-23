@@ -10,5 +10,6 @@ import java.util.List;
 public record MissionAccueilView(
         Long id,
         String titre,
+        String illustration,
         boolean terminee,
         List<LigneJournalView> evenementsRecents) {}
