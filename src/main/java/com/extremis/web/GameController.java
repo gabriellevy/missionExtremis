@@ -82,9 +82,11 @@ public class GameController {
             List<LigneJournalView> recents = etat.lignesConstatesAccueil < 0
                     ? etat.journal
                     : etat.journal.subList(etat.lignesConstatesAccueil, etat.journal.size());
+            Mission definition = missionDefinition(etat.entity.getMissionId());
             missions.add(new MissionAccueilView(
                     e.getKey(),
                     etat.entity.getMissionTitle(),
+                    definition == null ? null : illustrationsMissions.dataUri(definition.id()),
                     etat.fini,
                     new ArrayList<>(recents)));
             etat.lignesConstatesAccueil = etat.journal.size();
@@ -138,7 +140,7 @@ public class GameController {
             } catch (NumberFormatException ignored) {
             }
         }
-        boolean ongletAccueil = ONGLET_ACCUEIL.equals(onglet);
+        boolean ongletAccueil = onglet == null || ONGLET_ACCUEIL.equals(onglet);
         boolean ongletExtremis = !ongletAccueil && ongletMission == null;
         String filtreExtremis;
         if (aliasPersonnages) {
