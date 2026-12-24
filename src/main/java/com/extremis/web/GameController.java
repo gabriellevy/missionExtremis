@@ -24,6 +24,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.Comparator;
 import java.util.Locale;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -103,6 +104,21 @@ public class GameController {
     public static final String FILTRE_ARRANGEURS = "arrangeurs";
     public static final String FILTRE_RECRUTEMENT = "recrutement";
     public static final String FILTRE_MISSIONS = "missions";
+    public static final int MAX_ONGLETS_MISSIONS_AFFICHES = 5;
+
+    /**
+     * Instant de la dernière activité connue d'une mission : fin de
+     * mission pour les terminées, sinon heure du dernier événement survenu.
+     */
+    private Instant derniereActivite(EtatMission etat) {
+        if (etat.fini && etat.entity.getFinishedAt() != null) {
+            return etat.entity.getFinishedAt();
+        }
+        if (etat.entity.getHeureEffetCourant() != null) {
+            return etat.entity.getHeureEffetCourant();
+        }
+        return etat.entity.getStartedAt();
+    }
 
     @GetMapping
     @Transactional
@@ -141,8 +157,24 @@ public class GameController {
                     descriptionDernierTestRate(etat),
                     remplacantsDisponibles(missionDefinition(etat.entity.getMissionId())),
                     etat.execution.lieu().latitude(),
-                    etat.execution.lieu().longitude()));
+                    etat.execution.lieu().longitude(),
+                    derniereActivite(etat)));
         }
+        onglets.sort((a, b) -> {
+            int parEtat = Boolean.compare(a.terminee(), b.terminee());
+            if (parEtat != 0) {
+                return parEtat;
+            }
+            Comparator<OngletMissionView> parActivite = Comparator.comparing(
+                    OngletMissionView::derniereActivite,
+                    Comparator.nullsLast(Comparator.naturalOrder()));
+            return parActivite.reversed().compare(a, b);
+        });
+        List<OngletMissionView> ongletsEnCours =
+                onglets.stream().filter(o -> !o.terminee()).toList();
+        List<OngletMissionView> ongletsTerminees =
+                onglets.stream().filter(OngletMissionView::terminee).toList();
+        boolean tropDonglets = onglets.size() > MAX_ONGLETS_MISSIONS_AFFICHES;
         boolean aliasPersonnages = "personnages".equals(onglet);
         boolean aliasMissions = "missions".equals(onglet);
         OngletMissionView ongletMission = null;
@@ -180,7 +212,9 @@ public class GameController {
                         : heureFrancaise(prochainRecrutement));
         model.addAttribute("missions", missionsDisponibles());
         model.addAttribute("missionsListe", missionsListe());
-        model.addAttribute("missionsActives", onglets);
+        model.addAttribute("ongletsMissionsEnCours", ongletsEnCours);
+        model.addAttribute("ongletsMissionsTerminees", tropDonglets ? List.of() : ongletsTerminees);
+        model.addAttribute("ongletsMissionsArchivees", tropDonglets ? ongletsTerminees : List.of());
         model.addAttribute("ongletActif", ongletMission);
         model.addAttribute("rosterAvecMission", rosterAvecMission());
         model.addAttribute("marqueursCarte", marqueursCarte());
