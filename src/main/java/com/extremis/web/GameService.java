@@ -245,6 +245,14 @@ public class GameService {
     }
 
     @Transactional(readOnly = true)
+    public List<String> missionIdsReussiesTerminees() {
+        return executions.findAllByReussieTrueAndStatus(MissionExecutionEntity.Status.FINISHED).stream()
+                .map(MissionExecutionEntity::getMissionId)
+                .distinct()
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
     public List<MissionExecutionEntity> activeExecutionEntities() {
         return executions.findAllByStatusOrderByIdAsc(MissionExecutionEntity.Status.IN_PROGRESS);
     }

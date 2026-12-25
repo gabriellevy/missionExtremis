@@ -73,8 +73,8 @@ public class GameController {
 
     /**
      * Missions en cours ou terminees avec les evenements survenus dans
-     * chacune depuis la derniere visite de l'onglet Accueil ; met a
-     * jour le repere de lecture pour la prochaine visite.
+     * chacune depuis que le joueur a ouvert la page de la mission ; le
+     * repere de lecture n'est mis a jour que lors de cette visite.
      */
     private List<MissionAccueilView> missionsAccueil() {
         List<MissionAccueilView> missions = new ArrayList<>();
@@ -90,7 +90,6 @@ public class GameController {
                     definition == null ? null : illustrationsMissions.dataUri(definition.id()),
                     etat.fini,
                     new ArrayList<>(recents)));
-            etat.lignesConstatesAccueil = etat.journal.size();
         }
         return missions;
     }
@@ -183,6 +182,12 @@ public class GameController {
                 long id = Long.parseLong(onglet);
                 ongletMission = onglets.stream().filter(o -> o.id() == id).findFirst().orElse(null);
             } catch (NumberFormatException ignored) {
+            }
+        }
+        if (ongletMission != null) {
+            EtatMission etatMissionVue = missionsActives.get(ongletMission.id());
+            if (etatMissionVue != null) {
+                etatMissionVue.lignesConstatesAccueil = etatMissionVue.journal.size();
             }
         }
         boolean ongletAccueil = onglet == null || ONGLET_ACCUEIL.equals(onglet);
@@ -280,12 +285,21 @@ public class GameController {
         return profils;
     }
 
+    /**
+     * Missions proposables : celles qui ne sont pas en cours et n'ont
+     * jamais ete reussies ; les missions reussies restent visibles
+     * uniquement dans les archives et sur la page d'accueil.
+     */
     private List<Mission> missionsDisponibles() {
         List<String> enCours = missionsActives.values().stream()
                 .filter(e -> !e.fini)
                 .map(e -> e.entity.getMissionId())
                 .toList();
-        return missions.stream().filter(m -> !enCours.contains(m.id())).toList();
+        List<String> reussies = game.missionIdsReussiesTerminees();
+        return missions.stream()
+                .filter(m -> !enCours.contains(m.id()))
+                .filter(m -> !reussies.contains(m.id()))
+                .toList();
     }
 
     private List<MissionListeView> missionsListe() {

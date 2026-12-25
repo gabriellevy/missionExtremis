@@ -9,4 +9,6 @@ public interface MissionExecutionRepository extends JpaRepository<MissionExecuti
     Optional<MissionExecutionEntity> findFirstByStatusOrderByIdDesc(MissionExecutionEntity.Status status);
 
     List<MissionExecutionEntity> findAllByStatusOrderByIdAsc(MissionExecutionEntity.Status status);
+
+    List<MissionExecutionEntity> findAllByReussieTrueAndStatus(MissionExecutionEntity.Status status);
 }
