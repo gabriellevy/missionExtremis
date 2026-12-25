@@ -162,7 +162,9 @@ public final class Missions {
                         EvtMission.builder("abandon", "Abandon")
                                 .introduction("Votre équipe n’a pas de quoi remplir la mission.")
                                 .duree(Duration.ZERO)
-                                .build()));
+                                .build()),
+                Set.of(),
+                true);
     }
 
     /**

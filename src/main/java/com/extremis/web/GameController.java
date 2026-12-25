@@ -286,9 +286,11 @@ public class GameController {
     }
 
     /**
-     * Missions proposables : celles qui ne sont pas en cours et n'ont
-     * jamais ete reussies ; les missions reussies restent visibles
-     * uniquement dans les archives et sur la page d'accueil.
+     * Missions proposables : celles qui ne sont pas en cours et qui
+     * n'ont jamais ete terminees, sauf les missions rejouables qui
+     * peuvent etre tentees a nouveau apres un echec ; les missions
+     * reussies restent visibles uniquement dans les archives et sur
+     * la page d'accueil.
      */
     private List<Mission> missionsDisponibles() {
         List<String> enCours = missionsActives.values().stream()
@@ -296,9 +298,12 @@ public class GameController {
                 .map(e -> e.entity.getMissionId())
                 .toList();
         List<String> reussies = game.missionIdsReussiesTerminees();
+        List<String> terminees = game.missionIdsTerminees();
         return missions.stream()
                 .filter(m -> !enCours.contains(m.id()))
-                .filter(m -> !reussies.contains(m.id()))
+                .filter(m -> m.rejouable()
+                        ? !reussies.contains(m.id())
+                        : !terminees.contains(m.id()))
                 .toList();
     }
 
