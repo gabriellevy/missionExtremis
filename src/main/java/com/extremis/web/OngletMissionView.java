@@ -20,4 +20,5 @@ public record OngletMissionView(
         String dernierTestRate,
         List<RemplacantView> remplacants,
         double lieuLatitude,
-        double lieuLongitude) {}
+        double lieuLongitude,
+        Instant derniereActivite) {}
