@@ -2,6 +2,7 @@ package com.extremis.catalog;
 
 import com.extremis.catalog.BoitesEvenementsGeneriques.Boite;
 import com.extremis.core.Competence;
+import com.extremis.core.Coterie;
 import com.extremis.core.EvtMission;
 import com.extremis.core.EvtMission.EffetEchec;
 import com.extremis.core.EvtMission.EffetReussite;
@@ -180,7 +181,7 @@ final class RechercheArchePerdue {
                         Competence.DISCRETION, Competence.CHANCE, Competence.TIR,
                         Competence.ARMES_CORPS_A_CORPS),
                 evenements,
-                Set.of("conquistadors", "cathares", "templiers"));
+                Set.of(Coterie.CONQUISTADORS, Coterie.CATHARES, Coterie.TEMPLIERS));
     }
 
     private static EvtMission rechercheDuMedaillon(String id, Duration duree, Boite combat) {
