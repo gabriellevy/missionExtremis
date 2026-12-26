@@ -3,6 +3,7 @@ package com.extremis.catalog;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import com.extremis.catalog.BoitesEvenementsGeneriques.Boite;
 import com.extremis.core.Character;
