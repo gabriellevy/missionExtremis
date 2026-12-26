@@ -1,7 +1,6 @@
 package com.extremis.core;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
@@ -17,7 +16,7 @@ import java.util.stream.Collectors;
  */
 public record Mission(String id, String titre, String brief, Lieu lieu,
                       List<Competence> competencesCritiques, List<EvtMission> evenements,
-                      Set<String> coteriesInterdites, boolean rejouable) {
+                      Set<Coterie> coteriesInterdites, boolean rejouable) {
 
     public Mission(String id, String titre, String brief, Lieu lieu,
                    List<Competence> competencesCritiques, List<EvtMission> evenements) {
@@ -26,7 +25,7 @@ public record Mission(String id, String titre, String brief, Lieu lieu,
 
     public Mission(String id, String titre, String brief, Lieu lieu,
                    List<Competence> competencesCritiques, List<EvtMission> evenements,
-                   Set<String> coteriesInterdites) {
+                   Set<Coterie> coteriesInterdites) {
         this(id, titre, brief, lieu, competencesCritiques, evenements, coteriesInterdites, false);
     }
 
@@ -37,19 +36,8 @@ public record Mission(String id, String titre, String brief, Lieu lieu,
     }
 
     public boolean accepte(Character personnage) {
-        String coterie = normaliserCoterie(personnage.coterie());
-        return coterie == null || coteriesInterdites.stream()
-                .map(Mission::normaliserCoterie)
-                .noneMatch(coterie::equals);
-    }
-
-    private static String normaliserCoterie(String coterie) {
-        if (coterie == null) {
-            return null;
-        }
-        String normalisee = coterie.toLowerCase(Locale.ROOT);
-        return normalisee.endsWith("s")
-                ? normalisee.substring(0, normalisee.length() - 1) : normalisee;
+        Coterie coterie = Coterie.depuisLibelle(personnage.coterie());
+        return coterie == null || !coteriesInterdites.contains(coterie);
     }
 
     public EvtMission evenement(String id) {
