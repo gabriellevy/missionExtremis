@@ -125,11 +125,19 @@ class MissionsReussiesNonReproposeesTest {
         assertThat(missionsDisponibles(pageReussie))
                 .noneMatch(m -> m.id().equals("possession"));
 
-        // mais elle reste visible dans la liste des missions, archivee
+        // et elle n'apparait plus dans l'onglet Extremis -> Missions
         List<MissionListeView> liste = missionsListe(pageReussie);
         assertThat(liste)
+                .noneMatch(m -> m.cible().equals(String.valueOf(idExecution)));
+
+        // mais elle reste visible sur la page d'accueil, archivee
+        Model pageAccueil = new ConcurrentModel();
+        controller.accueil(pageAccueil, "accueil", null);
+        List<MissionAccueilView> missionsAccueil =
+                (List<MissionAccueilView>) pageAccueil.getAttribute("missionsAccueil");
+        assertThat(missionsAccueil)
                 .anySatisfy(m -> {
-                    assertThat(m.cible()).isEqualTo(String.valueOf(idExecution));
+                    assertThat(m.id()).isEqualTo(idExecution);
                     assertThat(m.terminee()).isTrue();
                 });
     }
@@ -145,11 +153,19 @@ class MissionsReussiesNonReproposeesTest {
         assertThat(missionsDisponibles(page))
                 .noneMatch(m -> m.id().equals("mission-unique"));
 
-        // et elle reste visible dans la liste des missions, archivee
+        // et elle n'apparait plus dans l'onglet Extremis -> Missions
         List<MissionListeView> liste = missionsListe(page);
         assertThat(liste)
+                .noneMatch(m -> m.cible().equals(String.valueOf(idExecution)));
+
+        // mais elle reste visible sur la page d'accueil, archivee
+        Model pageAccueil = new ConcurrentModel();
+        controller.accueil(pageAccueil, "accueil", null);
+        List<MissionAccueilView> missionsAccueil =
+                (List<MissionAccueilView>) pageAccueil.getAttribute("missionsAccueil");
+        assertThat(missionsAccueil)
                 .anySatisfy(m -> {
-                    assertThat(m.cible()).isEqualTo(String.valueOf(idExecution));
+                    assertThat(m.id()).isEqualTo(idExecution);
                     assertThat(m.terminee()).isTrue();
                 });
     }

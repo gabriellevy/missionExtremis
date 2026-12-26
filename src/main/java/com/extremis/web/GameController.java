@@ -325,6 +325,9 @@ public class GameController {
         }
         for (Map.Entry<Long, EtatMission> e : missionsActives.entrySet()) {
             EtatMission etat = e.getValue();
+            if (etat.fini) {
+                continue;
+            }
             Mission definition = missionDefinition(etat.entity.getMissionId());
             liste.add(new MissionListeView(
                     String.valueOf(e.getKey()),
@@ -409,6 +412,9 @@ public class GameController {
                     mission.lieu().longitude()));
         }
         for (EtatMission etat : missionsActives.values()) {
+            if (etat.fini) {
+                continue;
+            }
             marqueurs.add(new CarteMarqueurView(
                     "mission-active",
                     null,
