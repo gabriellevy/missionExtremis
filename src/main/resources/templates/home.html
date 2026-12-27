@@ -145,6 +145,8 @@
     .extremis-layout { display: flex; gap: 1.5rem; align-items: flex-start; }
     .extremis-carte-colonne { flex: 2; min-width: 0; }
     .extremis-visualisation { flex: 1; min-width: 0; border-left: 1px solid #5a4a30; padding-left: 1.2rem; }
+    .panneau-filtre { display: none; }
+    .panneau-filtre.actif { display: block; }
     .carte-categories { display: flex; flex-direction: column; gap: 0.25rem; align-items: flex-start; font-size: 0.78rem; color: #bfae8d; background: rgba(20, 16, 12, 0.8); border: 1px solid #5a4a30; border-radius: 4px; padding: 0.45rem 0.6rem; margin-bottom: 1.2rem; }
     .ligne-categories { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; align-items: center; }
     .carte-categories label { cursor: pointer; white-space: nowrap; }
@@ -187,10 +189,13 @@
 <section th:if="${ongletExtremis}">
   <nav class="sous-onglets">
     <a th:classappend="${filtreExtremis == 'arrangeurs'} ? active"
+       th:attr="data-filtre='arrangeurs'"
        th:href="@{/(onglet='extremis', filtre='arrangeurs')}">Vos arrangeurs</a>
     <a th:classappend="${filtreExtremis == 'recrutement'} ? active"
+       th:attr="data-filtre='recrutement'"
        th:href="@{/(onglet='extremis', filtre='recrutement')}">Recrutement</a>
     <a th:classappend="${filtreExtremis == 'missions'} ? active"
+       th:attr="data-filtre='missions'"
        th:href="@{/(onglet='extremis', filtre='missions')}">Missions</a>
   </nav>
   <div class="extremis-layout">
@@ -223,7 +228,7 @@
       </div>
     </div>
     <div class="extremis-visualisation">
-      <div th:if="${filtreExtremis == 'arrangeurs'}">
+      <div class="panneau-filtre" th:classappend="${filtreExtremis == 'arrangeurs'} ? 'actif'" th:attr="data-filtre='arrangeurs'">
         <h3>Vos arrangeurs</h3>
         <div class="arrangeurs-liste" th:if="${!roster.isEmpty()}">
           <div class="arrangeur-carte"
@@ -269,7 +274,7 @@
           <em>Aucun arrangeur ne correspond au filtre de la carte.</em>
         </p>
       </div>
-      <div th:if="${filtreExtremis == 'recrutement'}">
+      <div class="panneau-filtre" th:classappend="${filtreExtremis == 'recrutement'} ? 'actif'" th:attr="data-filtre='recrutement'">
         <h3 class="titre-arrangeurs-recrutes">Arrangeurs recrut&#233;s</h3>
         <div class="arrangeurs-liste" th:if="${!roster.isEmpty()}">
           <div class="arrangeur-carte"
@@ -345,7 +350,7 @@
           <em>Aucun arrangeur ne correspond au filtre de la carte.</em>
         </p>
       </div>
-      <div th:if="${filtreExtremis == 'missions'}">
+      <div class="panneau-filtre" th:classappend="${filtreExtremis == 'missions'} ? 'actif'" th:attr="data-filtre='missions'">
         <h3>Missions</h3>
         <p th:if="${missionsListe.isEmpty()}"><em>Aucune mission &#224; afficher pour le moment.</em></p>
         <div class="missions-liste" th:if="${!missionsListe.isEmpty()}">
@@ -657,37 +662,38 @@
           conteneurLiensWiki.appendChild(document.createElement('li')).textContent = conteneurLiensWiki.dataset.messageVide;
         });
   }
-  const cartesArrangeurs = document.querySelectorAll('.arrangeur-carte[data-categorie]');
-  if (cartesArrangeurs.length) {
-    const messageVideArrangeurs = document.querySelector('.arrangeurs-message-vide');
-    const casesCategoriesCommunes = document.querySelectorAll('#carte-categories input[data-categorie]');
-    const titreArrangeursRecrutes = document.querySelector('.titre-arrangeurs-recrutes');
-    function appliquerFiltreArrangeurs() {
-      let cartesVisibles = 0;
-      let recrutesVisibles = 0;
-      cartesArrangeurs.forEach(carte => {
-        const caseCategorie = document.querySelector(
-            '#carte-categories input[data-categorie="' + carte.dataset.categorie + '"]');
-        const visible = caseCategorie != null && caseCategorie.checked;
-        carte.style.display = visible ? 'flex' : 'none';
-        if (visible) {
-          cartesVisibles++;
-          if (carte.dataset.categorie !== 'recrutable') {
-            recrutesVisibles++;
-          }
-        }
-      });
-      if (messageVideArrangeurs) {
-        messageVideArrangeurs.style.display = cartesVisibles > 0 ? 'none' : 'block';
-      }
-      if (titreArrangeursRecrutes) {
-        titreArrangeursRecrutes.style.display = recrutesVisibles > 0 ? 'block' : 'none';
-      }
+  function appliquerFiltreArrangeurs() {
+    const panneauActif = document.querySelector('.panneau-filtre.actif');
+    if (!panneauActif) {
+      return;
     }
-    casesCategoriesCommunes.forEach(caseCategorie =>
-        caseCategorie.addEventListener('change', appliquerFiltreArrangeurs));
-    appliquerFiltreArrangeurs();
+    const cartesArrangeurs = panneauActif.querySelectorAll('.arrangeur-carte[data-categorie]');
+    const messageVideArrangeurs = panneauActif.querySelector('.arrangeurs-message-vide');
+    const titreArrangeursRecrutes = panneauActif.querySelector('.titre-arrangeurs-recrutes');
+    let cartesVisibles = 0;
+    let recrutesVisibles = 0;
+    cartesArrangeurs.forEach(carte => {
+      const caseCategorie = document.querySelector(
+          '#carte-categories input[data-categorie="' + carte.dataset.categorie + '"]');
+      const visible = caseCategorie != null && caseCategorie.checked;
+      carte.style.display = visible ? 'flex' : 'none';
+      if (visible) {
+        cartesVisibles++;
+        if (carte.dataset.categorie !== 'recrutable') {
+          recrutesVisibles++;
+        }
+      }
+    });
+    if (messageVideArrangeurs) {
+      messageVideArrangeurs.style.display = cartesVisibles > 0 ? 'none' : 'block';
+    }
+    if (titreArrangeursRecrutes) {
+      titreArrangeursRecrutes.style.display = recrutesVisibles > 0 ? 'block' : 'none';
+    }
   }
+  document.querySelectorAll('#carte-categories input[data-categorie]').forEach(caseCategorie =>
+      caseCategorie.addEventListener('change', appliquerFiltreArrangeurs));
+  appliquerFiltreArrangeurs();
   const cartesMissionsListe = document.querySelectorAll('.missions-liste .mission-carte[data-categorie]');
   if (cartesMissionsListe.length) {
     const messageVideMissions = document.querySelector('.missions-message-vide');
@@ -735,6 +741,40 @@
         .forEach(caseCategorie => caseCategorie.addEventListener('change', appliquerFiltreMissions));
     appliquerFiltreMissions();
   }
+  const CATEGORIES_PAR_FILTRE = {
+    arrangeurs: ['disponible', 'en-mission', 'mort'],
+    recrutement: ['recrutable'],
+    missions: ['disponible', 'mission', 'mission-active']
+  };
+  const liensSousOnglets = document.querySelectorAll('.sous-onglets a[data-filtre]');
+  function changerFiltre(filtre, pousserUrl) {
+    document.querySelectorAll('.panneau-filtre').forEach(panneau =>
+        panneau.classList.toggle('actif', panneau.dataset.filtre === filtre));
+    liensSousOnglets.forEach(lien =>
+        lien.classList.toggle('active', lien.dataset.filtre === filtre));
+    document.querySelectorAll('#carte-categories input[data-categorie]').forEach(caseCategorie => {
+      const coche = CATEGORIES_PAR_FILTRE[filtre].includes(caseCategorie.dataset.categorie);
+      if (caseCategorie.checked !== coche) {
+        caseCategorie.checked = coche;
+        caseCategorie.dispatchEvent(new Event('change'));
+      }
+    });
+    appliquerFiltreArrangeurs();
+    if (pousserUrl) {
+      history.pushState({ filtre }, '', '?onglet=extremis&filtre=' + filtre);
+    }
+  }
+  liensSousOnglets.forEach(lien =>
+      lien.addEventListener('click', evenement => {
+        evenement.preventDefault();
+        changerFiltre(lien.dataset.filtre, true);
+      }));
+  window.addEventListener('popstate', () => {
+    const filtre = new URLSearchParams(window.location.search).get('filtre');
+    if (filtre && CATEGORIES_PAR_FILTRE[filtre]) {
+      changerFiltre(filtre, false);
+    }
+  });
   const journalMission = document.querySelector('.log-column .mission-log');
   if (journalMission) {
     const lignesTest = Array.from(journalMission.querySelectorAll('.ligne-journal'))

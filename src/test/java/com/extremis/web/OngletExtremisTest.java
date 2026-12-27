@@ -71,6 +71,22 @@ class OngletExtremisTest {
     }
 
     @Test
+    void lesSousOngletsChangentDeFiltreSansRechargerLaCarte() throws Exception {
+        String html = mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/")
+                        .param("onglet", "extremis"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isOk())
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(html).contains("class=\"panneau-filtre actif\" data-filtre=\"missions\"");
+        assertThat(html).contains("class=\"panneau-filtre\" data-filtre=\"arrangeurs\"");
+        assertThat(html).contains("class=\"panneau-filtre\" data-filtre=\"recrutement\"");
+        assertThat(html).contains("data-filtre=\"arrangeurs\">Vos arrangeurs</a>");
+        assertThat(html).contains("function changerFiltre(filtre, pousserUrl)");
+        assertThat(html).contains("history.pushState({ filtre }");
+        assertThat(html).contains("evenement.preventDefault();");
+    }
+
+    @Test
     @Transactional
     void recruterRedirigeVersLongletPersonnages() throws Exception {
         CharacterEntity cible = personnages.findByRecruteFalse().get(0);
