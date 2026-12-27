@@ -86,7 +86,7 @@ class RechercheArchePerdueTest {
         assertThat(execution.advance(DEBUT.plus(Duration.ofDays(1)))).isTrue();
         assertThat(execution.isReussie()).isTrue();
         assertThat(textes(execution))
-                .filteredOn(texte -> texte.equals("=== Recherche du médaillon ==="))
+                .filteredOn(texte -> texte.startsWith("=== Recherche du médaillon à "))
                 .hasSize(2);
     }
 

@@ -41,6 +41,8 @@ public final class MissionExecution {
 
     private static final DateTimeFormatter FORMAT_HEURE_EVENEMENT =
             DateTimeFormatter.ofPattern("H'h'mm", Locale.FRANCE).withZone(ZoneId.of("Europe/Paris"));
+    private static final DateTimeFormatter FORMAT_DATE_EVENEMENT =
+            DateTimeFormatter.ofPattern("d MMMM", Locale.FRANCE).withZone(ZoneId.of("Europe/Paris"));
 
     private MissionExecution(Mission mission, List<Character> team, ResolveurDEvenement resolveur,
                              ResolveurDEvenement.EtatMission etat, String evenementCourant) {
@@ -82,9 +84,9 @@ public final class MissionExecution {
                 if (forcerProchaineReussite) {
                     forcerProchaineReussite = false;
                     resultat = resolveur.resoudreAvecReussiteForcee(evenement, team, etat,
-                            avecHorodatage(heureEffetCourant));
+                            logLines::add);
                 } else {
-                    resultat = resolveur.resoudre(evenement, team, etat, avecHorodatage(heureEffetCourant));
+                    resultat = resolveur.resoudre(evenement, team, etat, logLines::add);
                 }
                 if (snapshot != null) {
                     enregistrerDernierTest(evenement, resultat, snapshot);
@@ -125,16 +127,17 @@ public final class MissionExecution {
         String cle = evenement.id() + "#" + passagesIntroduction;
         if (!cle.equals(introductionPublieePour)) {
             introductionPublieePour = cle;
-            logLines.add(LigneJournal.titre("=== " + evenement.titre() + " ==="));
+            logLines.add(LigneJournal.titre("=== " + evenement.titre()
+                    + horodatage(heureEffetCourant) + " ==="));
             if (evenement.introduction() != null) {
                 logLines.add(LigneJournal.ambiance(evenement.introduction()));
             }
         }
     }
 
-    private java.util.function.Consumer<LigneJournal> avecHorodatage(Instant heureEvenement) {
-        String prefixe = "[" + FORMAT_HEURE_EVENEMENT.format(heureEvenement) + "] ";
-        return ligne -> logLines.add(new LigneJournal(prefixe + ligne.texte(), ligne.jet(), ligne.type()));
+    private String horodatage(Instant heureEvenement) {
+        return " à " + FORMAT_HEURE_EVENEMENT.format(heureEvenement)
+                + " le " + FORMAT_DATE_EVENEMENT.format(heureEvenement);
     }
 
     public boolean teamWiped() {

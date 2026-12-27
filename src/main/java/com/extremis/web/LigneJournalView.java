@@ -58,4 +58,16 @@ public record LigneJournalView(
         }
         return texte;
     }
+
+    /**
+     * Texte affiche en HTML : le texte brut echappe, avec les noms de
+     * personnages marques "**nom**" rendus en gras.
+     */
+    public String texteHtml() {
+        String echappe = texte
+                .replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;");
+        return echappe.replaceAll("\\*\\*([^*]+)\\*\\*", "<b>$1</b>");
+    }
 }

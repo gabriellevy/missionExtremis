@@ -27,7 +27,7 @@ class CombatCuadrillaTest {
                 .anyMatch(texte -> texte.contains("La cuadrilla compte 3 conquistadors"))
                 .anyMatch(texte -> texte.contains("1D6 : 6 → 1 "));
         assertThat(textes(execution))
-                .filteredOn(texte -> texte.equals("=== Corps à corps ==="))
+                .filteredOn(texte -> texte.startsWith("=== Corps à corps à "))
                 .hasSize(2);
     }
 
