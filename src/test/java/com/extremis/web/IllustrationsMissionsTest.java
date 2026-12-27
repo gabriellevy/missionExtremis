@@ -27,6 +27,13 @@ class IllustrationsMissionsTest {
     }
 
     @Test
+    void laMissionCandidatDangereuxJacobinsRenvoieSonIllustration() {
+        String uri = illustrations.dataUri("candidat-dangereux-comite-central-jacobins");
+
+        assertThat(uri).startsWith("data:image/jpeg;base64,");
+    }
+
+    @Test
     void uneMissionSansIllustrationNeRenvoieRien() {
         assertThat(illustrations.dataUri("mission-inconnue")).isNull();
     }

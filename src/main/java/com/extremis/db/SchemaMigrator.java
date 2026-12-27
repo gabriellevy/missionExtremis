@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * Migrations de schema imperatives a la main : Hibernate (ddl-auto=update) ne
@@ -54,6 +55,33 @@ public class SchemaMigrator implements ApplicationRunner {
         marquerRecrutesExistants();
         supprimerContrainteLieuSiPresente();
         attribuerLieuxAuHasardSiAbsents();
+        renommerLieuParis6eEnLuxembourg();
+    }
+
+    /**
+     * Le lieu "Paris 6e" est devenu le quartier Luxembourg (wiki, page
+     * "Luxembourg") : les personnages persistes avec l'ancien nom du
+     * lieu sont migrés, une seule fois. Les lignes sont lues puis
+     * mises à jour par identifiant : la contrainte de verification du
+     * colonne lieu, recreee par Hibernate avec la nouvelle liste de
+     * lieux, refuse le litteral de l'ancien lieu dans un UPDATE.
+     */
+    private void renommerLieuParis6eEnLuxembourg() {
+        if (!colonneExiste("characters", "lieu")) {
+            return;
+        }
+        List<Map<String, Object>> personnages = jdbc.queryForList(
+                "SELECT id, lieu FROM characters WHERE lieu IS NOT NULL");
+        int lignes = 0;
+        for (Map<String, Object> personnage : personnages) {
+            if ("PARIS_6E".equals(String.valueOf(personnage.get("lieu")))) {
+                lignes += jdbc.update("UPDATE characters SET lieu = ? WHERE id = ?",
+                        "LUXEMBOURG", personnage.get("id"));
+            }
+        }
+        if (lignes > 0) {
+            log.info("{} personnages migrés du lieu Paris 6e vers le quartier Luxembourg", lignes);
+        }
     }
 
     /**

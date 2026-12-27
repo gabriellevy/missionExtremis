@@ -41,6 +41,11 @@ public class MissionConfig {
     }
 
     @Bean
+    public Mission candidatDangereuxAuComiteCentralDesJacobins() {
+        return Missions.candidatDangereuxAuComiteCentralDesJacobins();
+    }
+
+    @Bean
     public Mission rechercheDeLArchePerdue() {
         return Missions.rechercheDeLArchePerdue();
     }

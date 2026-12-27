@@ -32,7 +32,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * degats s'accumulent reellement au fil des evenements.
  */
 @SpringBootTest(properties = {
-        "mission.tick-rate-ms=100",
+        "mission.tick-rate-ms=3600000",
         "spring.profiles.active=test-rapide"
 })
 @Import(BlessuresChigurPersistanceTest.MissionDeTestConfig.class)

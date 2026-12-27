@@ -187,6 +187,76 @@ public final class BoitesEvenementsGeneriques {
                 attaque);
     }
 
+    /**
+     * "Passage à tabac" (wiki, page du même nom) : une bande d'hommes de
+     * main agresse les arrangeurs pour leur infliger une correction sans
+     * chercher à les tuer. Les arrangeurs tentent d'abord de réagir puis
+     * de fuir ; ceux qui échouent doivent se battre, et une bagarre
+     * perdue mène à l'événement de défaite de la mission appelante.
+     */
+    public static Boite passageATabac(String prefixe, String evenementEnCasDeReussite,
+                                      String evenementEnCasDeDefaite) {
+        String reflexes = prefixe + "-reflexes";
+        String mouvement = prefixe + "-mouvement";
+        String bagarre = prefixe + "-bagarre";
+        return new Boite(List.of(
+                EvtMission.builder(reflexes, "Passage à tabac")
+                        .introduction("Une bande d’hommes de main agresse les arrangeurs pour leur infliger "
+                                + "une bonne correction, sans avoir l’intention de les tuer.")
+                        .duree(Duration.ofMinutes(10))
+                        .test(new SimpleTest(Competence.REFLEXES, 0))
+                        .succes(EffetReussite.builder()
+                                .texteSimple("Les arrangeurs réagissent rapidement et tentent de fuir.")
+                                .evenementSuivant(mouvement)
+                                .build())
+                        .echec(EffetEchec.builder()
+                                .texteSimple("Les arrangeurs sont surpris et n’ont d’autre choix que de "
+                                        + "se battre.")
+                                .evenementSuivant(bagarre)
+                                .build())
+                        .build(),
+                EvtMission.builder(mouvement, "Tentative de fuite")
+                        .introduction("Chaque arrangeur tente de fuir pour échapper aux hommes de main.")
+                        .duree(Duration.ofMinutes(10))
+                        .test(new SimpleTest(Competence.MOUVEMENT, 0))
+                        .testPourTous()
+                        .succes(EffetReussite.builder()
+                                .texteSimple("L’arrangeur a réussi à s’enfuir indemne.")
+                                .evenementSuivant(evenementEnCasDeReussite)
+                                .build())
+                        .echec(EffetEchec.builder()
+                                .texteSimple("L’arrangeur est coincé et doit se battre.")
+                                .evenementSuivant(bagarre)
+                                .build())
+                        .build(),
+                EvtMission.builder(bagarre, "Bagarre contre les hommes de main")
+                        .introduction("Les arrangeurs qui n’ont pas pu fuir affrontent les hommes de main "
+                                + "pendant que les autres couvrent leur fuite. L’affrontement éprouve "
+                                + "les nerfs (-1 sang-froid avant le test).")
+                        .duree(Duration.ofMinutes(15))
+                        .coutSangFroidTesteur(1)
+                        .test(new TestAide(Competence.BAGARRE, -30))
+                        .succes(EffetReussite.builder()
+                                .texteSimple("Les arrangeurs parviennent à résister et à repousser les "
+                                        + "assaillants. Ils en sortent un peu éprouvés.")
+                                .texteSuperieur("Les arrangeurs écrasent complètement les sbires, qui "
+                                        + "repartent la queue entre les jambes.")
+                                .evenementSuivant(evenementEnCasDeReussite)
+                                .build())
+                        .echec(EffetEchec.builder()
+                                .texteSimple("Les arrangeurs se sont fait salement tabasser : le "
+                                        + "combattant perd 1D10 de vitalité.")
+                                .texteSuperieur("Les arrangeurs se sont fait salement tabasser : le "
+                                        + "combattant perd 2D10 de vitalité.")
+                                .degatsAleatoires(1, 10)
+                                .degatsAleatoiresSuperieur(2, 10)
+                                .evenementSuivant(evenementEnCasDeDefaite)
+                                .evenementSuivantSuperieur(evenementEnCasDeDefaite)
+                                .build())
+                        .build()),
+                reflexes);
+    }
+
     public static Boite combatContreUnCuadrilla(String prefixe, String evenementEnCasDeReussite) {
         return combatContreUnCuadrilla(prefixe, Duration.ofHours(1), evenementEnCasDeReussite);
     }

@@ -28,7 +28,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * des survive a la fermeture du jeu.
  */
 @SpringBootTest(properties = {
-        "mission.tick-rate-ms=100",
+        "mission.tick-rate-ms=3600000",
         "spring.profiles.active=test-rapide"
 })
 @Import(JetDeDesPersistanceTest.MissionDeTestConfig.class)
