@@ -8,12 +8,14 @@ import java.util.Set;
 import com.extremis.catalog.BoitesEvenementsGeneriques.Boite;
 import com.extremis.core.Character;
 import com.extremis.core.Competence;
+import com.extremis.core.Coterie;
 import com.extremis.core.Lieu;
 import com.extremis.core.Mission;
 import com.extremis.core.EvtMission;
 import com.extremis.core.SimpleTest;
 import com.extremis.core.TestAide;
 import com.extremis.core.TestAideMaitrise;
+import com.extremis.core.TestAideSpecialiteDuTesteur;
 import com.extremis.core.EvtMission.EffetEchec;
 import com.extremis.core.EvtMission.EffetReussite;
 
@@ -1175,6 +1177,191 @@ public final class Missions {
 
     private static boolean saitInspecterLeMateriel(Character personnage) {
         return aLaMaitrise(personnage, "\u00e9lectronique");
+    }
+
+    /**
+     * "Candidat dangereux au comité central des jacobins" (wiki, page du
+     * même nom) : Joseph Djougachvili est en passe de remporter
+     * l'élection du poste de premier secrétaire du Politburo des
+     * jacobins. Les arrangeurs mènent une campagne pour faire élire un
+     * candidat modéré ; chaque étape réussie apporte un avantage (+10)
+     * au test final de campagne politique, et l'échec du test de
+     * discrétion déclenche la boîte générique "Passage à tabac".
+     * Mission interdite aux personnages jacobins.
+     */
+    public static Mission candidatDangereuxAuComiteCentralDesJacobins() {
+        return candidatDangereuxJacobins(DureesMissionJacobins.normales());
+    }
+
+    public static Mission candidatDangereuxAuComiteCentralDesJacobinsRapide() {
+        return candidatDangereuxJacobins(DureesMissionJacobins.rapides());
+    }
+
+    /**
+     * Durées des événements de la mission "Candidat dangereux au
+     * comité central des jacobins", raccourcissables pour les tests
+     * rapides.
+     */
+    private record DureesMissionJacobins(Duration renseignements, Duration evaluation,
+                                         Duration elocution, Duration pression,
+                                         Duration commandement, Duration discretion,
+                                         Duration campagne) {
+        static DureesMissionJacobins normales() {
+            return new DureesMissionJacobins(Duration.ofHours(6), Duration.ofHours(6),
+                    Duration.ofHours(3), Duration.ofHours(1), Duration.ofHours(3),
+                    Duration.ofHours(3), Duration.ofHours(48));
+        }
+
+        static DureesMissionJacobins rapides() {
+            return new DureesMissionJacobins(Duration.ofSeconds(1), Duration.ofSeconds(1),
+                    Duration.ofSeconds(1), Duration.ofSeconds(1), Duration.ofSeconds(1),
+                    Duration.ofSeconds(1), Duration.ofSeconds(1));
+        }
+    }
+
+    private static Mission candidatDangereuxJacobins(DureesMissionJacobins d) {
+        Boite passageATabac = BoitesEvenementsGeneriques.passageATabac("passage-a-tabac",
+                "campagne-politique", "echec-de-la-campagne");
+        List<EvtMission> evenements = new ArrayList<>(List.of(
+                EvtMission.builder("renseignements-sur-djougachvili", "Renseignements sur Djougachvili")
+                        .introduction("Avant tout, il faut se renseigner sur Joseph Djougachvili "
+                                + "et ses adversaires.")
+                        .duree(d.renseignements())
+                        .test(new TestAide(Competence.RAGOT, 0))
+                        .succes(EffetReussite.builder()
+                                .texteSimple("Vous apprenez tout ce qui se raconte sur Joseph "
+                                        + "Djougachvili et sur ceux qui pourraient lui disputer la place.")
+                                .ajustementDifficulte(10, "campagne-politique")
+                                .evenementSuivant("evaluation-des-candidats")
+                                .build())
+                        .echec(EffetEchec.builder()
+                                .texteSimple("Les jacobins du quartier restent méfiants et ne "
+                                        + "laissent rien filtrer.")
+                                .evenementSuivant("evaluation-des-candidats")
+                                .build())
+                        .build(),
+                EvtMission.builder("evaluation-des-candidats", "Évaluation des candidats")
+                        .introduction("Les arrangeurs cherchent quels candidats sont les mieux "
+                                + "placés pour battre Djougachvili.")
+                        .duree(d.evaluation())
+                        .test(new SimpleTest(Competence.EVALUATION, 0))
+                        .succes(EffetReussite.builder()
+                                .texteSimple("Emil Boukharine semble le candidat le plus prometteur. "
+                                        + "Plus humain… à l’échelle des jacobins bien sûr.")
+                                .ajustementDifficulte(10, "campagne-politique")
+                                .evenementSuivant("convaincre-les-jacobins")
+                                .build())
+                        .echec(EffetEchec.builder()
+                                .texteSimple("Impossible de départager les adversaires de "
+                                        + "Djougachvili.")
+                                .evenementSuivant("convaincre-les-jacobins")
+                                .build())
+                        .build(),
+                EvtMission.builder("convaincre-les-jacobins", "Convaincre les jacobins")
+                        .introduction("Les arrangeurs tentent de convaincre les jacobins de choisir "
+                                + "la bonne voie.")
+                        .duree(d.elocution())
+                        .test(new SimpleTest(Competence.ELOQUENCE, 0))
+                        .succes(EffetReussite.builder()
+                                .texteSimple("Les principaux militants jacobins se laissent convaincre "
+                                        + "de soutenir un candidat modéré.")
+                                .ajustementDifficulte(10, "campagne-politique")
+                                .evenementSuivant("sous-la-pression")
+                                .build())
+                        .echec(EffetEchec.builder()
+                                .texteSimple("Les jacobins restent sourds à vos arguments.")
+                                .evenementSuivant("sous-la-pression")
+                                .build())
+                        .build(),
+                EvtMission.builder("sous-la-pression", "Sous la pression")
+                        .introduction("Les arrangeurs sont sous pression : les attaques politiques "
+                                + "et les calomnies typiques des campagnes politiques se multiplient.")
+                        .duree(d.pression())
+                        .test(new SimpleTest(Competence.FORCE_MENTALE, 0))
+                        .testPourTous()
+                        .succes(EffetReussite.builder()
+                                .texteSimple("Cet arrangeur tient bon face aux calomnies.")
+                                .evenementSuivant("diriger-les-militants")
+                                .build())
+                        .echec(EffetEchec.builder()
+                                .texteSimple("Les calomnies glacent le sang de cet arrangeur "
+                                        + "(-2 sang-froid).")
+                                .perteSangFroid(2)
+                                .evenementSuivant("diriger-les-militants")
+                                .build())
+                        .build(),
+                EvtMission.builder("diriger-les-militants", "Diriger les militants")
+                        .introduction("Les arrangeurs tentent de diriger les militants jacobins "
+                                + "opposés à Djougachvili.")
+                        .duree(d.commandement())
+                        .test(new SimpleTest(Competence.COMMANDEMENT, 0))
+                        .succes(EffetReussite.builder()
+                                .texteSimple("Les militants jacobins suivent vos consignes avec "
+                                        + "discipline.")
+                                .ajustementDifficulte(10, "campagne-politique")
+                                .evenementSuivant("rester-discrets")
+                                .build())
+                        .echec(EffetEchec.builder()
+                                .texteSimple("Les militants jacobins agissent en ordre dispersé.")
+                                .evenementSuivant("rester-discrets")
+                                .build())
+                        .build(),
+                EvtMission.builder("rester-discrets", "Rester discrets")
+                        .introduction("Les arrangeurs doivent rester discrets, ou les sbires de "
+                                + "Djougachvili risquent de les attaquer.")
+                        .duree(d.discretion())
+                        .test(new SimpleTest(Competence.DISCRETION, 0))
+                        .succes(EffetReussite.builder()
+                                .texteSimple("Vous circulez dans le quartier sans être repérés.")
+                                .ajustementDifficulte(10, "campagne-politique")
+                                .evenementSuivant("campagne-politique")
+                                .build())
+                        .echec(EffetEchec.builder()
+                                .texteSimple("Vous avez été repérés : une bande de brutes vous tend "
+                                        + "une embuscade et vous somme d’abandonner la campagne et de "
+                                        + "quitter le quartier.")
+                                .evenementSuivant(passageATabac.entree())
+                                .build())
+                        .build(),
+                EvtMission.builder("campagne-politique", "Campagne politique")
+                        .introduction("C’est la dernière ligne droite : vous avez deux jours pour "
+                                + "retourner la campagne électorale contre Djougachvili.")
+                        .duree(d.campagne())
+                        .test(new TestAideSpecialiteDuTesteur(Competence.INTUITION, -50,
+                                List.of("Journalisme", "Orateur")))
+                        .succes(EffetReussite.builder()
+                                .texteSimple("Emil Boukharine est élu à la place de Joseph "
+                                        + "Djougachvili. Sans dire que la paix est assurée, au moins la "
+                                        + "violence sera-t-elle limitée.")
+                                .evenementSuivant(null)
+                                .build())
+                        .echec(EffetEchec.builder()
+                                .texteSimple("La campagne vous échappe dans les derniers mètres.")
+                                .evenementSuivant("echec-de-la-campagne")
+                                .build())
+                        .build(),
+                EvtMission.builder("echec-de-la-campagne", "Échec de la campagne")
+                        .introduction("Joseph Djougachvili est élu premier secrétaire du Politburo.")
+                        .duree(Duration.ZERO)
+                        .effet("Joseph Djougachvili est élu premier secrétaire du Politburo. "
+                                + "Les purges y commencent rapidement.")
+                        .build()));
+        evenements.addAll(passageATabac.evenements());
+        return new Mission(
+                "candidat-dangereux-comite-central-jacobins",
+                "Candidat dangereux au comité central des jacobins",
+                "Un candidat extrêmement inquiétant nommé Joseph Djougachvili semble en passe de "
+                        + "remporter l’élection au poste de premier secrétaire du Politburo des "
+                        + "jacobins. Les jacobins sont une coterie très utile à l’équilibre de la "
+                        + "constitution mais ils ont une forte tendance à s’entredéchirer dans la "
+                        + "violence dès qu’un candidat un peu trop puissant et clivant arrive à la "
+                        + "tête de leur coterie. Il faut éviter cela en les apaisant et en faisant "
+                        + "gagner n’importe quel candidat plus modéré.",
+                Lieu.PARIS_6E,
+                List.of(Competence.RAGOT, Competence.EVALUATION, Competence.ELOQUENCE,
+                        Competence.COMMANDEMENT, Competence.DISCRETION, Competence.INTUITION),
+                evenements,
+                Set.of(Coterie.JACOBINS));
     }
 
     private static boolean aLaSpecialite(Character personnage, String prefixe) {
