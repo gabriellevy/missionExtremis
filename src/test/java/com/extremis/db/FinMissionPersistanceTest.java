@@ -26,7 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * roster (page personnages), et pas seulement le sang-froid.
  */
 @SpringBootTest(properties = {
-        "mission.tick-rate-ms=100",
+        "mission.tick-rate-ms=3600000",
         "spring.profiles.active=test-rapide"
 })
 @Import(FinMissionPersistanceTest.MissionDeTestConfig.class)
