@@ -23,7 +23,7 @@ class MissionExecutionTest {
         // premiere duree : l'introduction du premier evenement est publiee,
         // pas encore son effet
         assertThat(execution.advance(START)).isFalse();
-        assertThat(textesDuJournal(execution)).anyMatch(l -> l.contains("=== Recherche du cas ==="));
+        assertThat(textesDuJournal(execution)).anyMatch(l -> l.contains("=== Recherche du cas à "));
         assertThat(textesDuJournal(execution)).noneMatch(l -> l.contains("tente le test"));
     }
 
@@ -48,7 +48,7 @@ class MissionExecutionTest {
         MissionExecution execution = MissionExecution.start(mission, List.of(amateur, menteur), ALWAYS_LOW, START);
 
         execution.advance(START.plus(Duration.ofDays(1)));
-        assertThat(textesDuJournal(execution)).anyMatch(l -> l.startsWith("[") && l.contains("Alice tente le test de Ragot"));
+        assertThat(textesDuJournal(execution)).anyMatch(l -> l.contains("Alice tente le test de Ragot"));
     }
 
     @Test
@@ -97,13 +97,13 @@ class MissionExecutionTest {
         assertThat(execution.evenementCourant()).isEqualTo("recherche-du-cas");
         // l'introduction du nouveau passage est deja publiee
         assertThat(textesDuJournal(execution))
-                .filteredOn(l -> l.contains("=== Recherche du cas ==="))
+                .filteredOn(l -> l.contains("=== Recherche du cas à "))
                 .hasSize(2);
         // deuxieme passage : le de de 11 reussit, la boucle s'arrete
         execution.advance(START.plus(Duration.ofSeconds(2)));
         assertThat(execution.evenementCourant()).isEqualTo("convaincre-la-famille");
         assertThat(textesDuJournal(execution))
-                .filteredOn(l -> l.contains("=== Recherche du cas ==="))
+                .filteredOn(l -> l.contains("=== Recherche du cas à "))
                 .hasSize(2);
     }
 

@@ -89,6 +89,7 @@ public class GameController {
                     etat.entity.getMissionTitle(),
                     definition == null ? null : illustrationsMissions.dataUri(definition.id()),
                     etat.fini,
+                    missionTeam(etat),
                     new ArrayList<>(recents)));
         }
         return missions;
@@ -685,7 +686,8 @@ public class GameController {
     private void synchroniserJournal(EtatMission etat) {
         List<LigneJournal> lignes = etat.execution.logLines();
         etat.journal.clear();
-        lignes.forEach(l -> etat.journal.add(versVue(l)));
+        List<String> noms = nomsEquipe(etat);
+        lignes.forEach(l -> etat.journal.add(versVue(l, noms)));
         etat.lignesPubliees = lignes.size();
     }
 
@@ -750,12 +752,28 @@ public class GameController {
         etat.execution.advance(maintenant(etat));
         List<LigneJournal> lines = etat.execution.logLines();
         if (lines.size() > etat.lignesPubliees) {
-            lines.subList(etat.lignesPubliees, lines.size()).forEach(l -> etat.journal.add(versVue(l)));
+            List<String> noms = nomsEquipe(etat);
+        lines.subList(etat.lignesPubliees, lines.size()).forEach(l -> etat.journal.add(versVue(l, noms)));
             log.info("Tick : {} evenement(s) resolu(s)", lines.size() - etat.lignesPubliees);
             etat.lignesPubliees = lines.size();
         }
         etat.entity = game.saveProgress(etat.entity, etat.execution, maintenant(etat));
         terminerMissionSiFinie(etat);
+    }
+
+    private List<String> nomsEquipe(EtatMission etat) {
+        return etat.execution.teamSnapshot().stream()
+                .map(Character::name)
+                .sorted((a, b) -> Integer.compare(b.length(), a.length()))
+                .toList();
+    }
+
+    private static String nomsEnGras(String texte, List<String> noms) {
+        String resultat = texte;
+        for (String nom : noms) {
+            resultat = resultat.replace(nom, "**" + nom + "**");
+        }
+        return resultat;
     }
 
     private static LigneJournalView versVue(com.extremis.db.ExecutionLogLineEntity l) {
@@ -774,15 +792,15 @@ public class GameController {
         return LigneJournalView.texte(l.getLine());
     }
 
-    private static LigneJournalView versVue(LigneJournal l) {
+    private LigneJournalView versVue(LigneJournal l, List<String> noms) {
         if (l.aUnJet()) {
-            return LigneJournalView.jet(l.texte(), l.jet().dizaines(), l.jet().unites());
+            return LigneJournalView.jet(nomsEnGras(l.texte(), noms), l.jet().dizaines(), l.jet().unites());
         }
         return switch (l.type()) {
             case TITRE -> LigneJournalView.titre(l.texte());
-            case AMBIANCE -> LigneJournalView.ambiance(l.texte());
-            case JOKER -> LigneJournalView.joker(l.texte());
-            case TEXTE -> LigneJournalView.texte(l.texte());
+            case AMBIANCE -> LigneJournalView.ambiance(nomsEnGras(l.texte(), noms));
+            case JOKER -> LigneJournalView.joker(nomsEnGras(l.texte(), noms));
+            case TEXTE -> LigneJournalView.texte(nomsEnGras(l.texte(), noms));
         };
     }
 
@@ -805,7 +823,8 @@ public class GameController {
             etat.execution = execution;
             List<LigneJournal> historique = execution.logLines();
             etat.lignesPubliees = historique.size();
-            historique.forEach(l -> etat.journal.add(versVue(l)));
+            List<String> noms = nomsEquipe(etat);
+            historique.forEach(l -> etat.journal.add(versVue(l, noms)));
             missionsActives.put(entity.getId(), etat);
         }
     }
@@ -861,7 +880,7 @@ public class GameController {
         rechargerMissionsActives();
         return missionsActives.values().stream()
                 .flatMap(e -> e.journal.stream())
-                .map(LigneJournalView::texte)
+                .map(l -> l.texte().replace("**", ""))
                 .reduce((a, b) -> a + "\n" + b)
                 .orElse("");
     }

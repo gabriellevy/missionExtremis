@@ -12,4 +12,5 @@ public record MissionAccueilView(
         String titre,
         String illustration,
         boolean terminee,
+        List<TeamMemberView> equipe,
         List<LigneJournalView> evenementsRecents) {}
