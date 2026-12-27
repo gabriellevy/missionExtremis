@@ -92,6 +92,7 @@ public class GameController {
                     missionTeam(etat),
                     new ArrayList<>(recents)));
         }
+        missions.sort(Comparator.comparingInt(m -> m.evenementsRecents().isEmpty() ? 1 : 0));
         return missions;
     }
 

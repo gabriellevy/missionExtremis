@@ -417,7 +417,6 @@
         <div class="mission-log" th:if="${!m.evenementsRecents.isEmpty()}">
           <div class="ligne-journal" th:each="ligne : ${m.evenementsRecents}"><h3 class="titre-log" th:if="${ligne.estTitre()}" th:text="${ligne.texteAffiche}"></h3><em th:if="${ligne.estAmbiance()}" th:utext="${ligne.texteHtml}"></em><span th:if="${!ligne.estTitre() and !ligne.estAmbiance()}" th:utext="${ligne.texteHtml}"></span><span class="des-d100" th:if="${ligne.aUnJet}"><img th:src="${serviceDes.dataUri(ligne.deDizaines)}" th:alt="'d&#233; des dizaines : ' + ${ligne.deDizaines}"/><img th:src="${serviceDes.dataUri(ligne.deUnites)}" th:alt="'d&#233; des unit&#233;s : ' + ${ligne.deUnites}"/></span></div>
         </div>
-        <p th:if="${m.evenementsRecents.isEmpty()}"><em>Tous les &#233;v&#233;nements de cette mission ont &#233;t&#233; lus ; ouvrez-la pour relire son journal.</em></p>
       </div>
     </div>
     <aside class="accueil-wiki">
