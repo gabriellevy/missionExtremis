@@ -54,6 +54,22 @@ public class SchemaMigrator implements ApplicationRunner {
         marquerRecrutesExistants();
         supprimerContrainteLieuSiPresente();
         attribuerLieuxAuHasardSiAbsents();
+        renommerLieuParis6eEnLuxembourg();
+    }
+
+    /**
+     * Le lieu "Paris 6e" est devenu le quartier Luxembourg (wiki, page
+     * "Luxembourg") : les personnages persistes avec l'ancien nom du
+     * lieu sont migrés, une seule fois.
+     */
+    private void renommerLieuParis6eEnLuxembourg() {
+        if (!colonneExiste("characters", "lieu")) {
+            return;
+        }
+        int lignes = jdbc.update("UPDATE characters SET lieu = 'LUXEMBOURG' WHERE lieu = 'PARIS_6E'");
+        if (lignes > 0) {
+            log.info("{} personnages migrés du lieu Paris 6e vers le quartier Luxembourg", lignes);
+        }
     }
 
     /**

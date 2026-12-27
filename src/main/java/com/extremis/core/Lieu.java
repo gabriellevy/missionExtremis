@@ -17,7 +17,7 @@ public enum Lieu {
     PARIS_3E("Paris 3e", 48.8631, 2.3600),
     PARIS_4E("Paris 4e", 48.8543, 2.3572),
     PARIS_5E("Paris 5e", 48.8443, 2.3455),
-    PARIS_6E("Paris 6e", 48.8494, 2.3325),
+    LUXEMBOURG("Quartier Luxembourg", 48.8494, 2.3325),
     PARIS_7E("Paris 7e", 48.8560, 2.3124),
     PARIS_8E("Paris 8e", 48.8734, 2.3077),
     PARIS_9E("Paris 9e", 48.8774, 2.3398),

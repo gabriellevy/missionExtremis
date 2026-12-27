@@ -1357,7 +1357,7 @@ public final class Missions {
                         + "violence dès qu’un candidat un peu trop puissant et clivant arrive à la "
                         + "tête de leur coterie. Il faut éviter cela en les apaisant et en faisant "
                         + "gagner n’importe quel candidat plus modéré.",
-                Lieu.PARIS_6E,
+                Lieu.LUXEMBOURG,
                 List.of(Competence.RAGOT, Competence.EVALUATION, Competence.ELOQUENCE,
                         Competence.COMMANDEMENT, Competence.DISCRETION, Competence.INTUITION),
                 evenements,
