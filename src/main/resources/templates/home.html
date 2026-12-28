@@ -102,7 +102,27 @@
     .mission-description { margin: 0; font-style: italic; color: #bfae8d; }
     .mission-lieu .cible-carte-mission { cursor: pointer; text-decoration: underline dotted; }
     .mission-lieu .cible-carte-mission:hover { color: #e0c060; }
-    .champs-equipes label { display: inline-block; margin-right: 0.8rem; }
+    .champs-equipes { display: flex; flex-direction: column; gap: 0.4rem; margin: 0.6rem 0; }
+    .champs-equipes label { display: flex; align-items: center; gap: 0.55rem;
+      background: linear-gradient(180deg, #241c10 0%, #171208 100%);
+      border: 1px solid #6a5220; border-radius: 6px; padding: 0.35rem 0.7rem;
+      cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,235,180,0.15), 0 2px 4px rgba(0,0,0,0.5);
+      text-shadow: 0 1px 2px rgba(0,0,0,0.8); transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease; }
+    .champs-equipes label:hover { border-color: #e0c060; }
+    .champs-equipes label:has(input:checked) {
+      background: linear-gradient(180deg, #f0d080 0%, #b8912e 100%);
+      border-color: #f0d080; color: #14100c; text-shadow: none;
+      box-shadow: inset 0 1px 0 rgba(255,235,180,0.45), 0 0 8px rgba(224,192,96,0.5), 0 3px 6px rgba(0,0,0,0.6); }
+    .champs-equipes label:has(input:checked) .nom-personnage { color: #14100c; }
+    .champs-equipes input[type="checkbox"] { appearance: none; -webkit-appearance: none;
+      width: 0.9rem; height: 0.9rem; margin: 0; flex: none; cursor: pointer;
+      border: 1px solid #e0c060; border-radius: 3px; background: #14100c;
+      transition: background 0.15s ease, box-shadow 0.15s ease; }
+    .champs-equipes input[type="checkbox"]:checked {
+      background: radial-gradient(circle, #f0d080 0%, #f0d080 45%, #14100c 50%, #14100c 100%);
+      border-color: #14100c; box-shadow: 0 0 6px rgba(240,208,128,0.7); }
+    .champs-equipes label.non-envoyable { opacity: 0.45; cursor: not-allowed; border-style: dashed; }
+    .champs-equipes label.non-envoyable:hover { border-color: #6a5220; }
     .roster-liste { list-style: none; padding: 0; }
     .roster-liste li { margin: 0.2rem 0; }
     .personnages-layout { display: flex; gap: 2rem; align-items: flex-start; }
@@ -134,7 +154,6 @@
     .marqueur-carte:hover .marqueur-icone { outline: 2px solid #f0d080; }
     .marqueurs-donnees { display: none; }
     .leaflet-container { background: #1a140d; }
-    .carte-legende { font-size: 0.72rem; color: #bfae8d; background: rgba(20, 16, 12, 0.8); padding: 0.3rem 0.6rem; border-radius: 4px; margin-bottom: 1.2rem; }
     .accueil-layout { display: flex; gap: 1.5rem; align-items: flex-start; }
     .accueil-missions { flex: 1; min-width: 0; }
     .accueil-wiki { flex: 0 0 250px; max-width: 250px; }
@@ -216,9 +235,6 @@
           <label><input type="checkbox" data-categorie="mission-active" th:checked="${categoriesCarte.contains('mission-active')}"/> <span style="color:#50a060">&#9873; en cours</span></label>
           <label><input type="checkbox" data-categorie="mission" th:checked="${categoriesCarte.contains('mission')}"/> <span style="color:#c04040">&#9873; en attente</span></label>
         </div>
-      </div>
-      <div class="carte-legende">
-        molette : zoom, glisser : d&#233;placer, clic : s&#233;lectionner, touches + et &#8722; : zoom l&#233;ger, Shift + et Shift &#8722; : zoom fort
       </div>
       <div class="marqueurs-donnees" id="marqueurs-donnees">
         <span th:each="m : ${marqueursCarte}"
@@ -351,7 +367,6 @@
         </p>
       </div>
       <div class="panneau-filtre" th:classappend="${filtreExtremis == 'missions'} ? 'actif'" th:attr="data-filtre='missions'">
-        <h3>Missions</h3>
         <p th:if="${missionsListe.isEmpty()}"><em>Aucune mission &#224; afficher pour le moment.</em></p>
         <div class="missions-liste" th:if="${!missionsListe.isEmpty()}">
           <div class="mission-carte" th:each="m : ${missionsListe}"
@@ -371,9 +386,10 @@
                 <input type="hidden" name="missionId" th:value="${m.cible}"/>
                 <p class="message-limite-equipe" style="display:none; color: #e07040;"></p>
                 <div class="champs-equipes">
-                  <th:block th:each="c : ${roster}" th:if="${c.isAlive() and !rosterAvecMission.containsKey(c.name()) and m.definition.accepte(c)}">
-                    <label>
-                      <input type="checkbox" name="teamIds" th:value="${c.id()}"/>
+                  <th:block th:each="c : ${roster}" th:if="${c.isAlive() and !rosterAvecMission.containsKey(c.name())}">
+                    <label th:classappend="${!m.definition.accepte(c)} ? 'non-envoyable'"
+                           th:attr="title=${!m.definition.accepte(c)} ? 'Cet arrangeur ne répond pas aux prérequis de la mission' : null">
+                      <input type="checkbox" name="teamIds" th:value="${c.id()}" th:disabled="${!m.definition.accepte(c)}"/>
                       <span class="nom-personnage nom-personnage-survol" th:attr="data-nom=${c.name()}" th:text="${c.name()}"></span>
                     </label>
                   </th:block>
@@ -387,13 +403,6 @@
         <p th:if="${!missionsListe.isEmpty()}" class="missions-message-vide" style="display:none">
           <em>Aucune mission ne correspond au filtre de la carte.</em>
         </p>
-        <h3 th:if="${!roster.isEmpty()}">Arrangeurs envoyables</h3>
-        <ul class="roster-liste" th:if="${!roster.isEmpty()}">
-          <li th:each="c : ${roster}" th:if="${c.isAlive() and !rosterAvecMission.containsKey(c.name())}">
-            <span class="nom-personnage" th:attr="data-nom=${c.name()}" th:text="${c.name()}"></span>
-            <span th:if="${c.lieu() != null}" th:text="'&#8212; ' + ${c.lieu().label()}"></span>
-          </li>
-        </ul>
       </div>
     </div>
   </div>
