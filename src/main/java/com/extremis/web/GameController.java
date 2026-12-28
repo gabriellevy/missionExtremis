@@ -779,7 +779,10 @@ public class GameController {
 
     private static LigneJournalView versVue(com.extremis.db.ExecutionLogLineEntity l) {
         if ("jet".equals(l.getType()) && l.getDeDizaines() != null && l.getDeUnites() != null) {
-            return LigneJournalView.jet(l.getLine(), l.getDeDizaines(), l.getDeUnites());
+            boolean reussite = l.getReussite() != null
+                    ? l.getReussite()
+                    : com.extremis.core.LigneJournal.devinerReussite(l.getLine());
+            return LigneJournalView.jet(l.getLine(), l.getDeDizaines(), l.getDeUnites(), reussite);
         }
         if ("titre".equals(l.getType())) {
             return LigneJournalView.titre(l.getLine());
@@ -795,7 +798,8 @@ public class GameController {
 
     private LigneJournalView versVue(LigneJournal l, List<String> noms) {
         if (l.aUnJet()) {
-            return LigneJournalView.jet(nomsEnGras(l.texte(), noms), l.jet().dizaines(), l.jet().unites());
+            return LigneJournalView.jet(nomsEnGras(l.texte(), noms), l.jet().dizaines(),
+                    l.jet().unites(), l.reussiteEffective());
         }
         return switch (l.type()) {
             case TITRE -> LigneJournalView.titre(l.texte());

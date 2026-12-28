@@ -227,7 +227,8 @@ public class GameService {
                                                 : com.extremis.core.TypeLigne.TEXTE;
                         if ("jet".equals(l.getType()) && l.getDeDizaines() != null && l.getDeUnites() != null) {
                             return new LigneJournal(l.getLine(),
-                                    new com.extremis.core.JetDes(l.getDeDizaines(), l.getDeUnites()), type);
+                                    new com.extremis.core.JetDes(l.getDeDizaines(), l.getDeUnites()), type,
+                                    l.getReussite());
                         }
                         return new LigneJournal(l.getLine(), null, type);
                     })

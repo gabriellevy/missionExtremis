@@ -128,7 +128,7 @@ public class MissionExecutionEntity {
     public void addLogLine(LigneJournal ligne) {
         if (ligne.aUnJet()) {
             logLines.add(new ExecutionLogLineEntity(this, logLines.size(), ligne.texte(),
-                    "jet", ligne.jet().dizaines(), ligne.jet().unites()));
+                    "jet", ligne.jet().dizaines(), ligne.jet().unites(), ligne.reussite()));
         } else {
             String type = switch (ligne.type()) {
                 case TITRE -> "titre";

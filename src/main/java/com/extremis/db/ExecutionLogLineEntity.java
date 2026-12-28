@@ -35,6 +35,13 @@ public class ExecutionLogLineEntity {
 
     private Integer deUnites;
 
+    /**
+     * Reussite du test quand la ligne est un "jet" (fond vert ou rouge
+     * dans les logs), null sinon et pour les lignes enregistrees avant
+     * l'ajout du champ.
+     */
+    private Boolean reussite;
+
     public ExecutionLogLineEntity() {}
 
     public ExecutionLogLineEntity(MissionExecutionEntity execution, int lineIndex, String line) {
@@ -45,10 +52,16 @@ public class ExecutionLogLineEntity {
 
     public ExecutionLogLineEntity(MissionExecutionEntity execution, int lineIndex, String line,
                                   String type, Integer deDizaines, Integer deUnites) {
+        this(execution, lineIndex, line, type, deDizaines, deUnites, null);
+    }
+
+    public ExecutionLogLineEntity(MissionExecutionEntity execution, int lineIndex, String line,
+                                  String type, Integer deDizaines, Integer deUnites, Boolean reussite) {
         this(execution, lineIndex, line);
         this.type = type;
         this.deDizaines = deDizaines;
         this.deUnites = deUnites;
+        this.reussite = reussite;
     }
 
     public int getLineIndex() { return lineIndex; }
@@ -56,4 +69,5 @@ public class ExecutionLogLineEntity {
     public String getType() { return type; }
     public Integer getDeDizaines() { return deDizaines; }
     public Integer getDeUnites() { return deUnites; }
+    public Boolean getReussite() { return reussite; }
 }
