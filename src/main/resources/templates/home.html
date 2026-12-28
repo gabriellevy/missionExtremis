@@ -382,7 +382,8 @@
               <p class="mission-lieu">Lieu : <span class="cible-carte-mission" th:attr="data-cible=${m.cible}" th:text="${m.lieu}"/></p>
               <p th:if="${m.brief != null}" th:text="${m.brief}"/>
               <a th:if="${m.enCours}" th:href="@{/(onglet=${m.cible})}">Voir le d&#233;roulement de la mission</a>
-              <form th:if="${!m.enCours}" method="post" action="/mission/run">
+              <form th:if="${!m.enCours}" method="post" action="/mission/run"
+                    th:attr="data-equipe-max=${m.definition.tailleEquipeMax()}">
                 <input type="hidden" name="missionId" th:value="${m.cible}"/>
                 <p class="message-limite-equipe" style="display:none; color: #e07040;"></p>
                 <div class="champs-equipes">
@@ -618,16 +619,18 @@
       }
     }, 1000);
   });
-  const MAX_ARRANGEURS = 4;
   document.querySelectorAll('form[action="/mission/run"]').forEach(form => {
     const cases = Array.from(form.querySelectorAll('input[name="teamIds"]'));
     const message = form.querySelector('.message-limite-equipe');
+    const equipeMax = parseInt(form.dataset.equipeMax || '4', 10);
     cases.forEach(caseACocher => caseACocher.addEventListener('change', () => {
       const cochees = cases.filter(c => c.checked);
-      if (cochees.length > MAX_ARRANGEURS) {
+      if (cochees.length > equipeMax) {
         caseACocher.checked = false;
         if (message) {
-          message.textContent = 'Un maximum de quatre arrangeurs peuvent être envoyés pour une mission.';
+          message.textContent = 'Un maximum de ' + equipeMax
+              + (equipeMax > 1 ? ' arrangeurs peuvent être envoyés pour cette mission.'
+                              : ' seul arrangeur peut être envoyé pour cette mission.');
           message.style.display = 'block';
         }
       } else if (message) {

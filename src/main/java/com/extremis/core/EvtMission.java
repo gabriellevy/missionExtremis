@@ -39,7 +39,20 @@ public final class EvtMission {
      */
     public record DesDegats(int nombreDeDes, int faces) {}
 
-    public record InitialisationCompteur(String nom, DesDegats des, String texte) {}
+    /**
+     * Degats a mains nues selon les regles de Brigandyne (wiki, page
+     * "Combats dans Brigandyne") : (FOR - 3) + RU du test, minimum 1 ;
+     * un RU de 0 pour le vainqueur est un coup critique (10 points,
+     * puis relances explosives du de des unites). Pour une reussite,
+     * les degats sont retires du compteur nomCompteur (la vitalite de
+     * l'adversaire) avec la force du testeur ; pour un echec, ils sont
+     * subis par le testeur avec la force forceAttaquant de
+     * l'adversaire, sans coup critique car celui-ci ne fait aucun
+     * test.
+     */
+    public record DegatsMainsNues(String nomCompteur, Integer forceAttaquant) {}
+
+    public record InitialisationCompteur(String nom, int valeurFixe, DesDegats des, String texte) {}
 
     public record RetraitCompteur(String nom, int valeurFixe, DesDegats desAleatoires) {}
 
@@ -73,12 +86,13 @@ public final class EvtMission {
             String texteSuperieur,
             String evenementSuivantSuperieur,
             RetraitCompteur retraitCompteur,
-            RetraitCompteur retraitCompteurSuperieur) {
+            RetraitCompteur retraitCompteurSuperieur,
+            DegatsMainsNues degatsMainsNues) {
 
         public EffetReussite(String texteCritique, String texteSimple, String recompense,
                              String evenementSuivant) {
             this(texteCritique, texteSimple, recompense, null, List.of(), evenementSuivant,
-                    null, null, null, null);
+                    null, null, null, null, null);
         }
 
         public static Builder builder() {
@@ -96,6 +110,7 @@ public final class EvtMission {
             private String evenementSuivantSuperieur;
             private RetraitCompteur retraitCompteur;
             private RetraitCompteur retraitCompteurSuperieur;
+            private DegatsMainsNues degatsMainsNues;
 
             public Builder texteCritique(String texte) {
                 this.texteCritique = texte;
@@ -143,9 +158,25 @@ public final class EvtMission {
                 return this;
             }
 
+            public Builder retraitCompteurAleatoire(String nom, int nombreDeDes, int faces) {
+                this.retraitCompteur = new RetraitCompteur(nom, 0,
+                        new DesDegats(nombreDeDes, faces));
+                return this;
+            }
+
             public Builder retraitCompteurAleatoireSuperieur(String nom, int nombreDeDes, int faces) {
                 this.retraitCompteurSuperieur = new RetraitCompteur(nom, 0,
                         new DesDegats(nombreDeDes, faces));
+                return this;
+            }
+
+            /**
+             * Degats a mains nues de Brigandyne ((FOR - 3) + RU) infliges
+             * a l'adversaire en retirant nomCompteur, sa vitalite, avec
+             * la force du testeur.
+             */
+            public Builder degatsMainsNuesSurCompteur(String nomCompteur) {
+                this.degatsMainsNues = new DegatsMainsNues(nomCompteur, null);
                 return this;
             }
 
@@ -153,7 +184,7 @@ public final class EvtMission {
                 return new EffetReussite(texteCritique, texteSimple, recompense,
                         ajustementDifficulte, List.copyOf(evenementsAjustes), evenementSuivant,
                         texteSuperieur, evenementSuivantSuperieur, retraitCompteur,
-                        retraitCompteurSuperieur);
+                        retraitCompteurSuperieur, degatsMainsNues);
             }
         }
     }
@@ -175,7 +206,8 @@ public final class EvtMission {
             String texteSuperieur,
             DesDegats degatsAleatoiresSuperieur,
             String evenementSuivantSuperieur,
-            boolean exclureJoueurSystematiquement) {
+            boolean exclureJoueurSystematiquement,
+            DegatsMainsNues degatsMainsNues) {
 
         public static Builder builder() {
             return new Builder();
@@ -199,6 +231,7 @@ public final class EvtMission {
             private DesDegats degatsAleatoiresSuperieur;
             private String evenementSuivantSuperieur;
             private boolean exclureJoueurSystematiquement;
+            private DegatsMainsNues degatsMainsNues;
 
             public Builder texteSimple(String texte) {
                 this.texteSimple = texte;
@@ -291,12 +324,22 @@ public final class EvtMission {
                 return this;
             }
 
+            /**
+             * Degats a mains nues de Brigandyne ((FOR - 3) + RU) subis
+             * par le testeur, avec la force de l'adversaire donnee
+             * (un adversaire sans test n'obtient pas de coup critique).
+             */
+            public Builder degatsMainsNues(int forceAttaquant) {
+                this.degatsMainsNues = new DegatsMainsNues(null, forceAttaquant);
+                return this;
+            }
+
             public EffetEchec build() {
                 return new EffetEchec(texteSimple, texteCritique, degats, degatsCritique, degatsAleatoires,
                         degatsAleatoiresCritique, degatsAleatoiresMembreAuHasard, perteSangFroid, exclureJoueur,
                         ajustementDifficulte, evenementAjuste, evenementSuivant, evenementSuivantCritique,
                         texteSuperieur, degatsAleatoiresSuperieur, evenementSuivantSuperieur,
-                        exclureJoueurSystematiquement);
+                        exclureJoueurSystematiquement, degatsMainsNues);
             }
         }
     }
@@ -407,8 +450,17 @@ public final class EvtMission {
         }
 
         public Builder initialiserCompteurAleatoire(String nom, int nombreDeDes, int faces, String texte) {
-            this.initialisationCompteur = new InitialisationCompteur(nom,
+            this.initialisationCompteur = new InitialisationCompteur(nom, 0,
                     new DesDegats(nombreDeDes, faces), texte);
+            return this;
+        }
+
+        /**
+         * Initialise un compteur a une valeur fixe (par exemple la
+         * vitalite d'un adversaire), avec un texte de journal ou null.
+         */
+        public Builder initialiserCompteur(String nom, int valeur, String texte) {
+            this.initialisationCompteur = new InitialisationCompteur(nom, valeur, null, texte);
             return this;
         }
 

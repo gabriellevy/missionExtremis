@@ -347,6 +347,120 @@ public final class BoitesEvenementsGeneriques {
     }
 
     /**
+     * "Combat à mains nues un contre un" (wiki, page du même nom) : un
+     * duel sportif entre l'arrangeur et un adversaire, sans aucune
+     * intervention extérieure. L'adversaire a 14 points de vitalité,
+     * suivis par un compteur, et la base de compétence BCEnnemi donnée
+     * pour toutes ses caractéristiques (bagarre, force...) : la
+     * difficulté des tests de l'arrangeur est le MODO de Brigandyne
+     * (wiki, page "Les tests Brigandyne") : 50 - compétence adverse.
+     * Chaque passe d'armes dure dix minutes et est un test de bagarre.
+     * Les dégâts sont ceux de Brigandyne (wiki, page "Combats dans
+     * Brigandyne") : frapper à mains nues cause (FOR - 3) + RU du
+     * test, minimum 1, et un RU de 0 pour le vainqueur est un coup
+     * critique (10 points puis relances explosives du dé des unités) ;
+     * le journal affiche le calcul et la vitalité restante du blessé.
+     * L'adversaire ne fait aucun test : c'est toujours l'arrangeur qui
+     * teste, et les coups de l'adversaire utilisent sa FOR de
+     * Brigandyne (BCEnnemi / 10), sans coup critique. Une réussite avec
+     * marge donne l'occasion d'envoyer l'adversaire au tapis (test de
+     * force), un échec avec marge met l'arrangeur au tapis (test de
+     * force pour se relever) : le combat s'arrête dès qu'un combattant
+     * tombe à 0 de vitalité ou ne parvient pas à se relever. Comme le
+     * combat est à mains nues, le vaincu ne risque pas de mourir mais
+     * à la fin du combat chacun des deux combattants regagne son
+     * endurance en vitalité.
+     */
+    public static Boite combatAMainsNuesUnContreUn(String prefixe, int baseCompetenceAdversaire,
+                                                  String evenementEnCasDeVictoire,
+                                                  String evenementEnCasDeDefaite) {
+        int modo = 50 - baseCompetenceAdversaire;
+        int forceAdversaire = baseCompetenceAdversaire / 10;
+        String debut = prefixe + "-debut";
+        String bagarre = prefixe + "-bagarre";
+        String bilan = prefixe + "-bilan";
+        String vitaliteAdversaire = prefixe + "-vitalite-adversaire";
+        String forceAttaque = prefixe + "-force-attaque";
+        String forceDefense = prefixe + "-force-defense";
+        return new Boite(List.of(
+                EvtMission.builder(debut, "Début du combat à mains nues")
+                        .introduction("L’arrangeur et son adversaire entrent sur l’aire de "
+                                + "combat pour s’affronter à mains nues, sans aucune "
+                                + "intervention extérieure.")
+                        .initialiserCompteur(vitaliteAdversaire, 14,
+                                "L’adversaire de l’arrangeur a 14 de vitalité (base de compétence "
+                                        + baseCompetenceAdversaire + ", MODO "
+                                        + (modo >= 0 ? "+" : "") + modo + ").")
+                        .succes(EffetReussite.builder()
+                                .evenementSuivant(bagarre)
+                                .build())
+                        .build(),
+                EvtMission.builder(bagarre, "Combat à mains nues un contre un")
+                        .introduction("L’arrangeur et son adversaire échangent les coups.")
+                        .duree(Duration.ofMinutes(10))
+                        .test(new SimpleTest(Competence.BAGARRE, modo))
+                        .succes(EffetReussite.builder()
+                                .texteSimple("L’arrangeur remporte la passe d’armes et inflige "
+                                        + "[nombre] de dégâts à son adversaire. Il lui reste [restant] "
+                                        + "de vitalité.")
+                                .texteSuperieur("L’arrangeur remporte la passe d’armes avec brio et "
+                                        + "inflige [nombre] de dégâts à son adversaire. Il lui reste "
+                                        + "[restant] de vitalité et il vacille.")
+                                .degatsMainsNuesSurCompteur(vitaliteAdversaire)
+                                .evenementSuivant(bilan)
+                                .evenementSuivantSuperieur(forceAttaque)
+                                .build())
+                        .echec(EffetEchec.builder()
+                                .texteSimple("L’adversaire remporte la passe d’armes : l’arrangeur "
+                                        + "subit les dégâts standards.")
+                                .texteSuperieur("L’adversaire remporte la passe d’armes avec brio : "
+                                        + "l’arrangeur encaisse un coup terrible et vacille.")
+                                .degatsMainsNues(forceAdversaire)
+                                .evenementSuivant(bagarre)
+                                .evenementSuivantSuperieur(forceDefense)
+                                .build())
+                        .build(),
+                EvtMission.builder(forceAttaque, "Adversaire au tapis")
+                        .introduction("L’adversaire vacille : l’arrangeur tente de l’envoyer au "
+                                + "tapis.")
+                        .test(new SimpleTest(Competence.FORCE, modo))
+                        .succes(EffetReussite.builder()
+                                .texteSimple("L’adversaire de l’arrangeur ne parvient pas à se "
+                                        + "relever. L’arrangeur a vaincu.")
+                                .evenementSuivant(evenementEnCasDeVictoire)
+                                .build())
+                        .echec(EffetEchec.builder()
+                                .texteSimple("L’adversaire se relève et le combat continue.")
+                                .evenementSuivant(bilan)
+                                .build())
+                        .build(),
+                EvtMission.builder(forceDefense, "Arrangeur au tapis")
+                        .introduction("L’arrangeur vacille après un coup terrible : il tente de "
+                                + "se relever.")
+                        .test(new SimpleTest(Competence.FORCE, modo))
+                        .succes(EffetReussite.builder()
+                                .texteSimple("L’arrangeur se relève et le combat continue.")
+                                .evenementSuivant(bagarre)
+                                .build())
+                        .echec(EffetEchec.builder()
+                                .texteSimple("L’arrangeur ne parvient pas à se relever. Il est "
+                                        + "vaincu.")
+                                .evenementSuivant(evenementEnCasDeDefaite)
+                                .build())
+                        .build(),
+                EvtMission.builder(bilan, "Bilan du round")
+                        .brancheEtat("L’adversaire n’a plus de vitalité : il ne parvient pas à "
+                                + "se relever. L’arrangeur a vaincu.",
+                                (equipe, etat) -> etat.compteur(vitaliteAdversaire) <= 0,
+                                evenementEnCasDeVictoire)
+                        .brancheEtat("L’adversaire est toujours debout : le combat continue.",
+                                (equipe, etat) -> true,
+                                bagarre)
+                        .build()),
+                debut);
+    }
+
+    /**
      * Un personnage possede une arme à feu (fusil, fusil à pompe,
      * carabine, pistolet, revolver, arquebuse, mousquet...) dans
      * son inventaire : le fusil à pompe silencieux de Chigur et le
