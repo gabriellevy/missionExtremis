@@ -34,7 +34,7 @@
     .mission-layout { display: flex; gap: 1.5rem; align-items: flex-start; }
     .team-column { flex: 0 0 auto; display: flex; flex-direction: column; gap: 0.75rem; }
     .log-column { flex: 1; min-width: 0; }
-    .portrait-wrap { position: relative; border: 1px solid #5a4a30; border-radius: 8px; background: rgba(20, 16, 12, 0.6); padding: 0.5rem; }
+    .portrait-wrap { position: relative; border: 1px solid #5a4a30; border-radius: 8px; background: rgba(224, 192, 96, 0.07); padding: 0.25rem; }
     .portrait-rang { display: flex; gap: 0.55rem; align-items: flex-start; }
     .portrait { height: 157px; width: 126px; object-fit: cover; display: block; border: 2px solid #5a4a30; border-radius: 6px; flex-shrink: 0; }
     .portrait.dead { filter: grayscale(1); border-color: #7a1f1f; }
@@ -74,6 +74,10 @@
     .next-event strong { font-style: normal; color: #e0c060; }
     .log-column .mission-log { max-height: calc(80vh - 11rem); overflow-y: auto; }
     .ligne-journal.dernier-test { border: 1px solid #e0c060; border-left: 4px solid #e0c060; border-radius: 4px; background: rgba(224, 192, 96, 0.08); padding: 0.35rem 0.5rem; margin: 0.4rem 0; position: relative; }
+    .ligne-journal.dernier-test.jet-reussite { border-color: #4a9c50; border-left: 4px solid #4a9c50; background: rgba(80, 170, 80, 0.22); }
+    .ligne-journal.dernier-test.jet-reussite::before { color: #6ec96e; }
+    .ligne-journal.dernier-test.jet-echec { border-color: #c04038; border-left: 4px solid #c04038; background: rgba(200, 60, 50, 0.24); }
+    .ligne-journal.dernier-test.jet-echec::before { color: #e07060; }
     .ligne-journal.dernier-test::before { content: "\25B6 "; color: #f0d080; font-weight: bold; font-variant: small-caps; letter-spacing: 0.5px; }
     .form-joker { margin: 0.4rem 0; }
     .dernier-test .form-joker { margin: 0.5rem 0 0.15rem; }
