@@ -1371,11 +1371,12 @@ public final class Missions {
      * des champions mais le consul peut y envoyer un arrangeur pour
      * renforcer son autorité. Limitation spéciale : le joueur ne peut
      * envoyer qu'un seul arrangeur dans cette mission. L'arrangeur
-     * doit franchir successivement les qualifications (+20), les
-     * quarts de finale (+10), les demi-finales (0) et la finale
-     * (-10), chacune étant une instance de la boîte générique
-     * "Combat à mains nues un contre un" de plus en plus difficile,
-     * avec dix-huit heures entre chaque manche.
+     * doit affronter successivement les qualifications (base de
+     * compétence adverse 30), les quarts de finale (40), les
+     * demi-finales (50) et la finale (60), chacune étant une instance
+     * de la boîte générique "Combat à mains nues un contre un" avec
+     * un adversaire de plus en plus fort (MODO de +20 à -10), avec
+     * dix-huit heures entre chaque manche.
      */
     public static Mission grandTournoiDArtsMartiaux() {
         return grandTournoi(Duration.ofHours(18));
@@ -1387,13 +1388,13 @@ public final class Missions {
 
     private static Mission grandTournoi(Duration dAttente) {
         Boite qualifications = BoitesEvenementsGeneriques.combatAMainsNuesUnContreUn(
-                "qualifications", 20, 5, "attente-quarts-de-finale", "elimine-du-tournoi");
+                "qualifications", 30, "attente-quarts-de-finale", "elimine-du-tournoi");
         Boite quartsDeFinale = BoitesEvenementsGeneriques.combatAMainsNuesUnContreUn(
-                "quarts-de-finale", 10, 5, "attente-demi-finales", "elimine-du-tournoi");
+                "quarts-de-finale", 40, "attente-demi-finales", "elimine-du-tournoi");
         Boite demiFinales = BoitesEvenementsGeneriques.combatAMainsNuesUnContreUn(
-                "demi-finales", 0, 5, "attente-finale", "elimine-du-tournoi");
+                "demi-finales", 50, "attente-finale", "elimine-du-tournoi");
         Boite finale = BoitesEvenementsGeneriques.combatAMainsNuesUnContreUn(
-                "finale", -10, 5, "champion-du-monde", "elimine-du-tournoi");
+                "finale", 60, "champion-du-monde", "elimine-du-tournoi");
 
         List<EvtMission> evenements = new ArrayList<>();
         evenements.add(EvtMission.builder("arrivee-au-grand-palais", "Arrivée au grand palais")
