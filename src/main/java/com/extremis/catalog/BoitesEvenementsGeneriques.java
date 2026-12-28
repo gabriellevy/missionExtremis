@@ -350,19 +350,20 @@ public final class BoitesEvenementsGeneriques {
      * "Combat à mains nues un contre un" (wiki, page du même nom) : un
      * duel sportif entre l'arrangeur et un adversaire, sans aucune
      * intervention extérieure. L'adversaire a 14 points de vitalité,
-     * suivis par un compteur : chaque round est un test de bagarre à
-     * la difficulté donnée, une réussite inflige les dégâts standards
-     * (1D10) à l'adversaire, un échec les inflige à l'arrangeur, et
-     * le journal affiche le calcul et la vitalité restante du blessé.
-     * Une réussite avec marge donne l'occasion d'envoyer l'adversaire
-     * au tapis (test de force), un échec avec marge met l'arrangeur
-     * au tapis (test de force pour se relever) : le combat s'arrête
-     * dès qu'un combattant tombe à 0 de vitalité ou ne parvient pas à
-     * se relever. Comme le combat est à mains nues, le vaincu ne
-     * risque pas de mourir mais à la fin du combat chacun des deux
-     * combattants regagne son endurance en vitalité.
+     * suivis par un compteur : chaque passe d'armes dure dix minutes
+     * et est un test de bagarre à la difficulté donnée, une réussite
+     * inflige les dégâts standards (1D10) à l'adversaire, un échec les
+     * inflige à l'arrangeur, et le journal affiche le calcul et la
+     * vitalité restante du blessé. Une réussite avec marge donne
+     * l'occasion d'envoyer l'adversaire au tapis (test de force), un
+     * échec avec marge met l'arrangeur au tapis (test de force pour se
+     * relever) : le combat s'arrête dès qu'un combattant tombe à 0 de
+     * vitalité ou ne parvient pas à se relever. Comme le combat est à
+     * mains nues, le vaincu ne risque pas de mourir mais à la fin du
+     * combat chacun des deux combattants regagne son endurance en
+     * vitalité.
      */
-    public static Boite combatAMainsNuesUnContreUn(String prefixe, int difficulte, Duration duree,
+    public static Boite combatAMainsNuesUnContreUn(String prefixe, int difficulte,
                                                   String evenementEnCasDeVictoire,
                                                   String evenementEnCasDeDefaite) {
         String debut = prefixe + "-debut";
@@ -384,7 +385,7 @@ public final class BoitesEvenementsGeneriques {
                         .build(),
                 EvtMission.builder(bagarre, "Combat à mains nues un contre un")
                         .introduction("L’arrangeur et son adversaire échangent les coups.")
-                        .duree(duree)
+                        .duree(Duration.ofMinutes(10))
                         .test(new SimpleTest(Competence.BAGARRE, difficulte))
                         .succes(EffetReussite.builder()
                                 .texteSimple("L’arrangeur inflige les dégâts standards à son "

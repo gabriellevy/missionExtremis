@@ -1375,25 +1375,25 @@ public final class Missions {
      * quarts de finale (+10), les demi-finales (0) et la finale
      * (-10), chacune étant une instance de la boîte générique
      * "Combat à mains nues un contre un" de plus en plus difficile,
-     * avec dix-huit heures d'attente entre chaque phase.
+     * avec dix-huit heures entre chaque manche.
      */
     public static Mission grandTournoiDArtsMartiaux() {
-        return grandTournoi(Duration.ofHours(2), Duration.ofHours(18));
+        return grandTournoi(Duration.ofHours(18));
     }
 
     public static Mission grandTournoiDArtsMartiauxRapide() {
-        return grandTournoi(Duration.ofSeconds(1), Duration.ofSeconds(1));
+        return grandTournoi(Duration.ofSeconds(1));
     }
 
-    private static Mission grandTournoi(Duration dCombat, Duration dAttente) {
+    private static Mission grandTournoi(Duration dAttente) {
         Boite qualifications = BoitesEvenementsGeneriques.combatAMainsNuesUnContreUn(
-                "qualifications", 20, dCombat, "attente-quarts-de-finale", "elimine-du-tournoi");
+                "qualifications", 20, "attente-quarts-de-finale", "elimine-du-tournoi");
         Boite quartsDeFinale = BoitesEvenementsGeneriques.combatAMainsNuesUnContreUn(
-                "quarts-de-finale", 10, dCombat, "attente-demi-finales", "elimine-du-tournoi");
+                "quarts-de-finale", 10, "attente-demi-finales", "elimine-du-tournoi");
         Boite demiFinales = BoitesEvenementsGeneriques.combatAMainsNuesUnContreUn(
-                "demi-finales", 0, dCombat, "attente-finale", "elimine-du-tournoi");
+                "demi-finales", 0, "attente-finale", "elimine-du-tournoi");
         Boite finale = BoitesEvenementsGeneriques.combatAMainsNuesUnContreUn(
-                "finale", -10, dCombat, "champion-du-monde", "elimine-du-tournoi");
+                "finale", -10, "champion-du-monde", "elimine-du-tournoi");
 
         List<EvtMission> evenements = new ArrayList<>();
         evenements.add(EvtMission.builder("arrivee-au-grand-palais", "Arrivée au grand palais")
