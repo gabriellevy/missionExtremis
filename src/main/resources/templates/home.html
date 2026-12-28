@@ -196,7 +196,7 @@
     <details class="onglet-archives" th:if="${!ongletsMissionsArchivees.isEmpty()}">
       <summary>Archives</summary>
       <div class="menu-archives">
-        <a th:each="m : ${ongletsMissionsArchivees}"
+        <a class="tab terminee" th:each="m : ${ongletsMissionsArchivees}"
            th:classappend="${ongletActif != null and ongletActif.id == m.id} ? active"
            th:href="@{/(onglet=${m.id})}"
            th:text="${m.titre}"></a>

@@ -266,6 +266,15 @@ public class GameService {
         return executions.findAllByStatusOrderByIdAsc(MissionExecutionEntity.Status.IN_PROGRESS);
     }
 
+    /**
+     * Missions terminees (reussies ou echouees) : rechargees apres un
+     * redemarrage pour rester visibles, grisées, dans les archives.
+     */
+    @Transactional(readOnly = true)
+    public List<MissionExecutionEntity> finishedExecutionEntities() {
+        return executions.findAllByStatusOrderByIdAsc(MissionExecutionEntity.Status.FINISHED);
+    }
+
     @Transactional(readOnly = true)
     public Optional<MissionExecutionEntity> activeExecutionEntity(Long id) {
         if (id == null) {
