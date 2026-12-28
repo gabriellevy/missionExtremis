@@ -43,7 +43,9 @@ class RechercheArchePerdueWebTest {
         String html = mockMvc.perform(get("/").param("onglet", "missions"))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
-        assertThat(html).doesNotContain("value=\"test-cathare\"");
+        assertThat(html).contains("value=\"test-cathare\"");
+        assertThat(html).contains("non-envoyable");
+        assertThat(html).contains("Cet arrangeur ne répond pas aux prérequis de la mission");
         assertThat(html).contains("value=\"test-zaporogue\"");
         assertThat(html).contains("data:image/jpeg;base64,");
         assertThat(html).contains("alt=\"À la recherche de l’arche perdue\"");
