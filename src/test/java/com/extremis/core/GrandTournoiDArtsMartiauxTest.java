@@ -53,7 +53,8 @@ class GrandTournoiDArtsMartiauxTest {
                 .anyMatch(l -> l.contains("L’arrangeur est champion du monde !"));
         // les quatre instances de la boite "Combat à mains nues un contre un" ont joue
         assertThat(textesDuJournal(execution).stream()
-                .filter(l -> l.contains("ne parvient pas à se relever.")).count()).isEqualTo(4);
+                .filter(l -> l.contains("ne parvient pas à se relever. "
+                        + "L’arrangeur a vaincu.")).count()).isEqualTo(4);
         // chaque debut de combat annonce les 14 points de vitalite de l'adversaire
         assertThat(textesDuJournal(execution).stream()
                 .filter(l -> l.contains("a 14 de vitalité (base de compétence")).count())
@@ -146,7 +147,7 @@ class GrandTournoiDArtsMartiauxTest {
         // de l'adversaire : (FOR 6 - 3) + RU 5 = 8), echec a la force de se relever (jet 100)
         Mission mission = Missions.grandTournoiDArtsMartiauxRapide();
         MissionExecution execution = MissionExecution.start(mission, List.of(agent),
-                script(1, 1, 1, 1, 1, 1, 1, 95, 100), START);
+                script(1, 1, 1, 1, 1, 1, 95, 100), START);
 
         assertThat(execution.advance(START.plus(Duration.ofDays(1)))).isTrue();
         assertThat(execution.isReussie()).isFalse();
