@@ -157,7 +157,7 @@ public final class ResolveurDEvenement {
         if (jet != null) {
             journal.accept(new LigneJournal(joueur.name() + " tente le test de " + test.skill().label()
                     + " (cible " + testAjuste.target(joueur, equipe) + " sur D100) et obtient un " + jet.valeur()
-                    + " : " + libelle(resultat) + ".", jet));
+                    + " : " + libelle(resultat) + ".", jet, resultat.estReussite()));
         } else {
             journal.accept(new LigneJournal(joueur.name() + " tente le test de " + test.skill().label()
                     + " (cible " + testAjuste.target(joueur, equipe) + " sur D100) : " + libelle(resultat)
@@ -393,7 +393,7 @@ public final class ResolveurDEvenement {
             if (jet != null) {
                 journal.accept(new LigneJournal(joueur.name() + " tente le test de " + test.skill().label()
                         + " (cible " + test.target(joueur, equipe) + " sur D100) et obtient un " + jet.valeur()
-                        + " : " + libelle(resultat) + ".", jet));
+                        + " : " + libelle(resultat) + ".", jet, resultat.estReussite()));
             } else {
                 journal.accept(new LigneJournal(joueur.name() + " tente le test de " + test.skill().label()
                         + " (cible " + test.target(joueur, equipe) + " sur D100) : " + libelle(resultat)

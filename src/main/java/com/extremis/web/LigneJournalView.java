@@ -6,34 +6,35 @@ import com.extremis.core.TypeLigne;
  * Ligne du journal affichee dans l'onglet mission : le texte avec son
  * type de rendu (titre de taille moyenne, phrase d'ambiance en
  * italique, ou texte ordinaire), plus eventuellement les deux faces
- * du jet de D100 (dizaines puis unites) quand la ligne est le
- * resultat d'un test.
+ * du jet de D100 (dizaines puis unites) et la reussite ou l'echec du
+ * test (fond vert ou rouge dans les logs).
  */
 public record LigneJournalView(
         String texte,
         TypeLigne type,
         boolean aUnJet,
         Integer deDizaines,
-        Integer deUnites) {
+        Integer deUnites,
+        boolean reussite) {
 
     public static LigneJournalView texte(String texte) {
-        return new LigneJournalView(texte, TypeLigne.TEXTE, false, null, null);
+        return new LigneJournalView(texte, TypeLigne.TEXTE, false, null, null, false);
     }
 
     public static LigneJournalView titre(String texte) {
-        return new LigneJournalView(texte, TypeLigne.TITRE, false, null, null);
+        return new LigneJournalView(texte, TypeLigne.TITRE, false, null, null, false);
     }
 
     public static LigneJournalView ambiance(String texte) {
-        return new LigneJournalView(texte, TypeLigne.AMBIANCE, false, null, null);
+        return new LigneJournalView(texte, TypeLigne.AMBIANCE, false, null, null, false);
     }
 
     public static LigneJournalView joker(String texte) {
-        return new LigneJournalView(texte, TypeLigne.JOKER, false, null, null);
+        return new LigneJournalView(texte, TypeLigne.JOKER, false, null, null, false);
     }
 
-    public static LigneJournalView jet(String texte, int dizaines, int unites) {
-        return new LigneJournalView(texte, TypeLigne.TEXTE, true, dizaines, unites);
+    public static LigneJournalView jet(String texte, int dizaines, int unites, boolean reussite) {
+        return new LigneJournalView(texte, TypeLigne.TEXTE, true, dizaines, unites, reussite);
     }
 
     public boolean estTitre() {
@@ -46,6 +47,20 @@ public record LigneJournalView(
 
     public boolean estJoker() {
         return type == TypeLigne.JOKER;
+    }
+
+    /**
+     * Vrai si la ligne est le resultat d'un test reussi.
+     */
+    public boolean estReussite() {
+        return aUnJet && reussite;
+    }
+
+    /**
+     * Vrai si la ligne est le resultat d'un test echoue.
+     */
+    public boolean estEchec() {
+        return aUnJet && !reussite;
     }
 
     /**

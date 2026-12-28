@@ -6,6 +6,7 @@ import com.extremis.core.Character;
 import com.extremis.db.CharacterEntity;
 import com.extremis.db.EntityMapper;
 import com.extremis.db.MissionExecutionEntity;
+import com.extremis.db.ExecutionTeamMemberEntity;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -567,7 +568,8 @@ public class GameController {
             return "redirect:/";
         }
         rechargerMissionsActives();
-        if (missionsActives.values().stream().anyMatch(e -> e.entity.getMissionId().equals(missionId))) {
+        if (missionsActives.values().stream().filter(e -> !e.fini)
+                .anyMatch(e -> e.entity.getMissionId().equals(missionId))) {
             return "redirect:/";
         }
         List<Character> equipe = new ArrayList<>();
@@ -779,7 +781,10 @@ public class GameController {
 
     private static LigneJournalView versVue(com.extremis.db.ExecutionLogLineEntity l) {
         if ("jet".equals(l.getType()) && l.getDeDizaines() != null && l.getDeUnites() != null) {
-            return LigneJournalView.jet(l.getLine(), l.getDeDizaines(), l.getDeUnites());
+            boolean reussite = l.getReussite() != null
+                    ? l.getReussite()
+                    : com.extremis.core.LigneJournal.devinerReussite(l.getLine());
+            return LigneJournalView.jet(l.getLine(), l.getDeDizaines(), l.getDeUnites(), reussite);
         }
         if ("titre".equals(l.getType())) {
             return LigneJournalView.titre(l.getLine());
@@ -795,7 +800,8 @@ public class GameController {
 
     private LigneJournalView versVue(LigneJournal l, List<String> noms) {
         if (l.aUnJet()) {
-            return LigneJournalView.jet(nomsEnGras(l.texte(), noms), l.jet().dizaines(), l.jet().unites());
+            return LigneJournalView.jet(nomsEnGras(l.texte(), noms), l.jet().dizaines(),
+                    l.jet().unites(), l.reussiteEffective());
         }
         return switch (l.type()) {
             case TITRE -> LigneJournalView.titre(l.texte());
@@ -828,6 +834,45 @@ public class GameController {
             historique.forEach(l -> etat.journal.add(versVue(l, noms)));
             missionsActives.put(entity.getId(), etat);
         }
+        rechargerMissionsTerminees();
+    }
+
+    /**
+     * Recharge les missions deja terminees (reussies ou echouees) :
+     * elles restent visibles, grisees, dans les archives et sur la
+     * page d'accueil, meme apres un redemarrage du jeu.
+     */
+    private void rechargerMissionsTerminees() {
+        for (MissionExecutionEntity entity : game.finishedExecutionEntities()) {
+            if (missionsActives.containsKey(entity.getId())) {
+                continue;
+            }
+            MissionExecution execution = game.rebuild(entity).orElse(null);
+            if (execution == null) {
+                continue;
+            }
+            EtatMission etat = new EtatMission();
+            etat.entity = entity;
+            etat.execution = execution;
+            etat.fini = true;
+            entity.getLogLines().forEach(l -> etat.journal.add(versVue(l)));
+            etat.journal.add(LigneJournalView.texte(ligneFinale(entity)));
+            etat.lignesPubliees = etat.journal.size();
+            missionsActives.put(entity.getId(), etat);
+        }
+    }
+
+    /**
+     * Ligne de bilan affichee a la fin d'une mission terminee :
+     * reconstruite depuis l'entite car elle n'est pas persistee.
+     */
+    private static String ligneFinale(MissionExecutionEntity entity) {
+        long survivants = entity.getTeam().stream().filter(ExecutionTeamMemberEntity::isAlive).count();
+        return entity.isTeamWiped()
+                ? "Équipe éliminée. Mission échouée."
+                : entity.isReussie()
+                        ? "Mission réussie. Survivants : " + survivants
+                        : "Mission terminée en échec. Survivants : " + survivants;
     }
 
     @Transactional

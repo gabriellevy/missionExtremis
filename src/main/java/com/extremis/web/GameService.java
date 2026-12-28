@@ -227,7 +227,8 @@ public class GameService {
                                                 : com.extremis.core.TypeLigne.TEXTE;
                         if ("jet".equals(l.getType()) && l.getDeDizaines() != null && l.getDeUnites() != null) {
                             return new LigneJournal(l.getLine(),
-                                    new com.extremis.core.JetDes(l.getDeDizaines(), l.getDeUnites()), type);
+                                    new com.extremis.core.JetDes(l.getDeDizaines(), l.getDeUnites()), type,
+                                    l.getReussite());
                         }
                         return new LigneJournal(l.getLine(), null, type);
                     })
@@ -263,6 +264,15 @@ public class GameService {
     @Transactional(readOnly = true)
     public List<MissionExecutionEntity> activeExecutionEntities() {
         return executions.findAllByStatusOrderByIdAsc(MissionExecutionEntity.Status.IN_PROGRESS);
+    }
+
+    /**
+     * Missions terminees (reussies ou echouees) : rechargees apres un
+     * redemarrage pour rester visibles, grisées, dans les archives.
+     */
+    @Transactional(readOnly = true)
+    public List<MissionExecutionEntity> finishedExecutionEntities() {
+        return executions.findAllByStatusOrderByIdAsc(MissionExecutionEntity.Status.FINISHED);
     }
 
     @Transactional(readOnly = true)
