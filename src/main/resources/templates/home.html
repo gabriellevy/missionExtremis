@@ -390,7 +390,7 @@
                     <label th:classappend="${!m.definition.accepte(c)} ? 'non-envoyable'"
                            th:attr="title=${!m.definition.accepte(c)} ? 'Cet arrangeur ne répond pas aux prérequis de la mission' : null">
                       <input type="checkbox" name="teamIds" th:value="${c.id()}" th:disabled="${!m.definition.accepte(c)}"/>
-                      <span class="nom-personnage nom-personnage-survol" th:attr="data-nom=${c.name()}" th:text="${c.name()}"></span>
+                      <span class="nom-personnage" th:attr="data-nom=${c.name()}" th:text="${c.name()}"></span>
                     </label>
                   </th:block>
                 </div>
@@ -587,10 +587,6 @@
       el.addEventListener('click', event => event.stopPropagation()));
   document.querySelectorAll('.nom-personnage, .cible-profil').forEach(el =>
       el.addEventListener('click', () => ouvrirProfil(el.dataset.nom)));
-  document.querySelectorAll('.nom-personnage-survol').forEach(el => {
-    el.addEventListener('mouseenter', () => ouvrirProfil(el.dataset.nom));
-    el.addEventListener('mouseleave', fermerProfils);
-  });
   function formaterDecompte(totalSecondes) {
     if (totalSecondes <= 0) {
       return '0h00mn00s';
