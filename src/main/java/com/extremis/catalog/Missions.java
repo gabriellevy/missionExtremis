@@ -1387,13 +1387,13 @@ public final class Missions {
 
     private static Mission grandTournoi(Duration dAttente) {
         Boite qualifications = BoitesEvenementsGeneriques.combatAMainsNuesUnContreUn(
-                "qualifications", 20, "attente-quarts-de-finale", "elimine-du-tournoi");
+                "qualifications", 20, 5, "attente-quarts-de-finale", "elimine-du-tournoi");
         Boite quartsDeFinale = BoitesEvenementsGeneriques.combatAMainsNuesUnContreUn(
-                "quarts-de-finale", 10, "attente-demi-finales", "elimine-du-tournoi");
+                "quarts-de-finale", 10, 5, "attente-demi-finales", "elimine-du-tournoi");
         Boite demiFinales = BoitesEvenementsGeneriques.combatAMainsNuesUnContreUn(
-                "demi-finales", 0, "attente-finale", "elimine-du-tournoi");
+                "demi-finales", 0, 5, "attente-finale", "elimine-du-tournoi");
         Boite finale = BoitesEvenementsGeneriques.combatAMainsNuesUnContreUn(
-                "finale", -10, "champion-du-monde", "elimine-du-tournoi");
+                "finale", -10, 5, "champion-du-monde", "elimine-du-tournoi");
 
         List<EvtMission> evenements = new ArrayList<>();
         evenements.add(EvtMission.builder("arrivee-au-grand-palais", "Arrivée au grand palais")

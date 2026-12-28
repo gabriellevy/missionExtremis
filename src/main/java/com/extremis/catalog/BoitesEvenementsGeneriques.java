@@ -351,19 +351,23 @@ public final class BoitesEvenementsGeneriques {
      * duel sportif entre l'arrangeur et un adversaire, sans aucune
      * intervention extérieure. L'adversaire a 14 points de vitalité,
      * suivis par un compteur : chaque passe d'armes dure dix minutes
-     * et est un test de bagarre à la difficulté donnée, une réussite
-     * inflige les dégâts standards (1D10) à l'adversaire, un échec les
-     * inflige à l'arrangeur, et le journal affiche le calcul et la
-     * vitalité restante du blessé. Une réussite avec marge donne
-     * l'occasion d'envoyer l'adversaire au tapis (test de force), un
-     * échec avec marge met l'arrangeur au tapis (test de force pour se
-     * relever) : le combat s'arrête dès qu'un combattant tombe à 0 de
-     * vitalité ou ne parvient pas à se relever. Comme le combat est à
-     * mains nues, le vaincu ne risque pas de mourir mais à la fin du
-     * combat chacun des deux combattants regagne son endurance en
-     * vitalité.
+     * et est un test de bagarre à la difficulté donnée. Les dégâts
+     * sont ceux de Brigandyne (wiki, page "Combats dans Brigandyne") :
+     * frapper à mains nues cause (FOR - 3) + RU du test, minimum 1,
+     * et un RU de 0 pour le vainqueur est un coup critique (10 points
+     * puis relances explosives du dé des unités) ; le journal affiche
+     * le calcul et la vitalité restante du blessé. L'adversaire ne
+     * fait aucun test : c'est toujours l'arrangeur qui teste, et les
+     * coups de l'adversaire utilisent sa force de Brigandyne (FOR).
+     * Une réussite avec marge donne l'occasion d'envoyer l'adversaire
+     * au tapis (test de force), un échec avec marge met l'arrangeur au
+     * tapis (test de force pour se relever) : le combat s'arrête dès
+     * qu'un combattant tombe à 0 de vitalité ou ne parvient pas à se
+     * relever. Comme le combat est à mains nues, le vaincu ne risque
+     * pas de mourir mais à la fin du combat chacun des deux
+     * combattants regagne son endurance en vitalité.
      */
-    public static Boite combatAMainsNuesUnContreUn(String prefixe, int difficulte,
+    public static Boite combatAMainsNuesUnContreUn(String prefixe, int difficulte, int forceAdversaire,
                                                   String evenementEnCasDeVictoire,
                                                   String evenementEnCasDeDefaite) {
         String debut = prefixe + "-debut";
@@ -388,24 +392,22 @@ public final class BoitesEvenementsGeneriques {
                         .duree(Duration.ofMinutes(10))
                         .test(new SimpleTest(Competence.BAGARRE, difficulte))
                         .succes(EffetReussite.builder()
-                                .texteSimple("L’arrangeur inflige les dégâts standards à son "
-                                        + "adversaire : 1D10 : [jet] → l’adversaire subit [nombre] "
-                                        + "de dégâts. Il lui reste [restant] de vitalité.")
-                                .texteSuperieur("L’arrangeur porte un coup terrible : 1D10 : "
-                                        + "[jet] → l’adversaire subit [nombre] de dégâts. Il lui "
-                                        + "reste [restant] de vitalité et il vacille.")
-                                .retraitCompteurAleatoire(vitaliteAdversaire, 1, 10)
-                                .retraitCompteurAleatoireSuperieur(vitaliteAdversaire, 1, 10)
+                                .texteSimple("L’arrangeur remporte la passe d’armes et inflige "
+                                        + "[nombre] de dégâts à son adversaire. Il lui reste [restant] "
+                                        + "de vitalité.")
+                                .texteSuperieur("L’arrangeur remporte la passe d’armes avec brio et "
+                                        + "inflige [nombre] de dégâts à son adversaire. Il lui reste "
+                                        + "[restant] de vitalité et il vacille.")
+                                .degatsMainsNuesSurCompteur(vitaliteAdversaire)
                                 .evenementSuivant(bilan)
                                 .evenementSuivantSuperieur(forceAttaque)
                                 .build())
                         .echec(EffetEchec.builder()
-                                .texteSimple("L’arrangeur subit les dégâts standards : il perd "
-                                        + "1D10 de vitalité.")
-                                .texteSuperieur("L’arrangeur encaisse un coup terrible : il perd "
-                                        + "2D10 de vitalité et vacille.")
-                                .degatsAleatoires(1, 10)
-                                .degatsAleatoiresSuperieur(2, 10)
+                                .texteSimple("L’adversaire remporte la passe d’armes : l’arrangeur "
+                                        + "subit les dégâts standards.")
+                                .texteSuperieur("L’adversaire remporte la passe d’armes avec brio : "
+                                        + "l’arrangeur encaisse un coup terrible et vacille.")
+                                .degatsMainsNues(forceAdversaire)
                                 .evenementSuivant(bagarre)
                                 .evenementSuivantSuperieur(forceDefense)
                                 .build())

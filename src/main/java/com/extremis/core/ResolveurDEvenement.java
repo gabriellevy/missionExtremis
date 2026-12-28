@@ -164,10 +164,10 @@ public final class ResolveurDEvenement {
                     + " (coïncidence calculée)."));
         }
         if (resultat.estReussite()) {
-            ResultatEvenement r = appliquerReussite(evenement, resultat, joueur, etat, journal);
+            ResultatEvenement r = appliquerReussite(evenement, resultat, joueur, jet, etat, journal);
             return new ResultatEvenement(r.evenementSuivant(), r.victoire(), resultat, joueur.id());
         }
-        ResultatEvenement r = appliquerEchec(evenement, resultat, joueur, equipe, etat, journal);
+        ResultatEvenement r = appliquerEchec(evenement, resultat, joueur, jet, equipe, etat, journal);
         return new ResultatEvenement(r.evenementSuivant(), r.victoire(), resultat, joueur.id());
     }
 
@@ -257,8 +257,45 @@ public final class ResolveurDEvenement {
         return new RetraitCompteurEffectue(jet, nombre, etat.compteur(retrait.nom()));
     }
 
+    /**
+     * Caracteristique FOR de Brigandyne d'un personnage (wiki, page
+     * "Combats dans Brigandyne") : sa valeur de Force en pourcentage
+     * divisee par 10.
+     */
+    private static int forceBrigandyne(Character personnage) {
+        return personnage.skillValue(Competence.FORCE) / 10;
+    }
+
+    /**
+     * Degats a mains nues de Brigandyne : (FOR - 3) + RU du test,
+     * minimum 1 ; un RU de 0 pour le vainqueur est un coup critique
+     * (10 points, puis relances explosives du de des unites tant
+     * qu'un 0 sort).
+     */
+    private int degatsMainsNues(int force, int ru) {
+        if (ru == 0) {
+            int total = 10;
+            int unite;
+            do {
+                unite = random.de(10) % 10;
+                total += unite;
+            } while (unite == 0);
+            return total;
+        }
+        return Math.max(1, force - 3 + ru);
+    }
+
+    /**
+     * Resultat des unites du test : celui du jet, ou un de des unites
+     * tire au hasard quand la reussite est forcee (coincidence
+     * calculee).
+     */
+    private int resultatDesUnites(JetDes jet) {
+        return jet != null ? jet.unites() : random.de(10) % 10;
+    }
+
     private ResultatEvenement appliquerReussite(EvtMission evenement, ResultatTest resultat,
-                                                Character joueur, EtatMission etat,
+                                                Character joueur, JetDes jet, EtatMission etat,
                                                 Consumer<LigneJournal> journal) {
         EffetReussite succes = evenement.succes().orElse(null);
         String suivant = null;
@@ -267,6 +304,23 @@ public final class ResolveurDEvenement {
                     && succes.retraitCompteurSuperieur() != null
                     ? succes.retraitCompteurSuperieur() : succes.retraitCompteur();
             RetraitCompteurEffectue retraitEffectue = appliquerRetraitCompteur(retrait, etat);
+            if (succes.degatsMainsNues() != null) {
+                int ru = resultatDesUnites(jet);
+                int force = forceBrigandyne(joueur);
+                int degats = degatsMainsNues(force, ru);
+                String nom = succes.degatsMainsNues().nomCompteur();
+                int disponible = etat.compteur(nom);
+                int nombre = Math.min(disponible, degats);
+                etat.retirerCompteur(nom, nombre);
+                retraitEffectue = new RetraitCompteurEffectue(ru, nombre, etat.compteur(nom));
+                if (ru == 0) {
+                    journal.accept(new LigneJournal("Coup critique (RU 0) : 10 points puis "
+                            + "relances du dé des unités = " + degats + " de dégâts."));
+                } else {
+                    journal.accept(new LigneJournal("Dégâts à mains nues : (FOR " + force
+                            + " - 3) + RU " + ru + " = " + degats + "."));
+                }
+            }
             String texte = resultat.estReussiteSuperieure() && succes.texteSuperieur() != null
                     ? succes.texteSuperieur()
                     : resultat == ResultatTest.REUSSITE_CRITIQUE && succes.texteCritique() != null
@@ -347,13 +401,13 @@ public final class ResolveurDEvenement {
             }
             if (resultat.estReussite()) {
                 auMoinsUnSucces = true;
-                appliquerReussite(evenement, resultat, joueur, etat, journal);
+                appliquerReussite(evenement, resultat, joueur, jet, etat, journal);
             } else {
                 auMoinsUnEchec = true;
                 if (premierTesteurEnEchec == null) {
                     premierTesteurEnEchec = joueur.id();
                 }
-                appliquerEchecIndividuel(evenement, resultat, joueur, equipe, journal);
+                appliquerEchecIndividuel(evenement, resultat, joueur, jet, equipe, journal);
             }
         }
         EffetEchec echec = evenement.echec().orElse(null);
@@ -386,12 +440,13 @@ public final class ResolveurDEvenement {
     }
 
     private ResultatEvenement appliquerEchec(EvtMission evenement, ResultatTest resultat,
-                                             Character joueur, List<Character> equipe, EtatMission etat,
+                                             Character joueur, JetDes jet, List<Character> equipe,
+                                             EtatMission etat,
                                              Consumer<LigneJournal> journal) {
         EffetEchec echec = evenement.echec().orElse(null);
         String suivant = null;
         if (echec != null) {
-            appliquerEchecIndividuel(evenement, resultat, joueur, equipe, journal);
+            appliquerEchecIndividuel(evenement, resultat, joueur, jet, equipe, journal);
             if (echec.ajustementDifficulte() != null) {
                 String cible = echec.evenementAjuste() != null ? echec.evenementAjuste() : evenement.id();
                 etat.appliquerAjustement(cible, echec.ajustementDifficulte());
@@ -407,7 +462,7 @@ public final class ResolveurDEvenement {
     }
 
     private void appliquerEchecIndividuel(EvtMission evenement, ResultatTest resultat,
-                                          Character joueur, List<Character> equipe,
+                                          Character joueur, JetDes jet, List<Character> equipe,
                                           Consumer<LigneJournal> journal) {
         EffetEchec echec = evenement.echec().orElse(null);
         if (echec == null) {
@@ -469,6 +524,19 @@ public final class ResolveurDEvenement {
                 if (!victime.isAlive()) {
                     journal.accept(new LigneJournal(victime.name() + " succombe."));
                 }
+            }
+        }
+        if (echec.degatsMainsNues() != null) {
+            int ru = resultatDesUnites(jet);
+            int force = echec.degatsMainsNues().forceAttaquant();
+            int degats = Math.max(1, force - 3 + ru);
+            journal.accept(new LigneJournal("Dégâts à mains nues : (FOR " + force
+                    + " - 3) + RU " + ru + " = " + degats + "."));
+            joueur.applyDamage(degats);
+            journal.accept(new LigneJournal(joueur.name() + " subit " + degats
+                    + " degats (vitalite restante : " + joueur.vitalite() + ")."));
+            if (!joueur.isAlive()) {
+                journal.accept(new LigneJournal(joueur.name() + " succombe."));
             }
         }
         if (echec.perteSangFroid() != null && echec.perteSangFroid() > 0) {

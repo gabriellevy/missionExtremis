@@ -13,11 +13,16 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Tests de la mission "Grand tournoi d'arts martiaux" (wiki, page du
  * meme nom) et de la boite d'evenements generiques "Combat a mains
  * nues un contre un" qu'elle reference pour chaque phase du tournoi.
+ * Les degats suivent les regles de Brigandyne (wiki, page "Combats
+ * dans Brigandyne") : frapper a mains nues cause (FOR - 3) + RU du
+ * test de bagarre, avec un coup critique (10 points puis relances
+ * explosives) si le vainqueur obtient un RU de 0.
  */
 class GrandTournoiDArtsMartiauxTest {
 
     private static final Instant START = Instant.parse("2026-01-01T00:00:00Z");
     private static final RandomSource TOUJOURS_1 = () -> 1;
+    private static final RandomSource TOUJOURS_31 = () -> 31;
 
     @Test
     void laMissionNaccepteQuunSeulArrangeur() {
@@ -54,7 +59,8 @@ class GrandTournoiDArtsMartiauxTest {
     @Test
     void lesDegatsInfligesAffichentLeCalculEtLaVitaliteRestante() {
         Character agent = agent();
-        // qualifications : reussite majeure (jet 1), degats standards 1D10 (de 1)
+        // qualifications : reussite majeure (jet 1, RU 1),
+        // degats a mains nues : (FOR 5 - 3) + RU 1 = 3
         Mission mission = Missions.grandTournoiDArtsMartiauxRapide();
         MissionExecution execution = MissionExecution.start(mission, List.of(agent),
                 script(1, 1, 1, 1, 1), START);
@@ -62,19 +68,41 @@ class GrandTournoiDArtsMartiauxTest {
         assertThat(execution.advance(START.plus(Duration.ofDays(1)))).isTrue();
         assertThat(execution.isReussie()).isTrue();
         assertThat(textesDuJournal(execution))
-                .anyMatch(l -> l.contains("L’arrangeur porte un coup terrible : 1D10 : 1 → "
-                        + "l’adversaire subit 1 de dégâts. Il lui reste 13 de vitalité et il "
+                .anyMatch(l -> l.contains("Dégâts à mains nues : (FOR 5 - 3) + RU 1 = 3."));
+        assertThat(textesDuJournal(execution))
+                .anyMatch(l -> l.contains("L’arrangeur remporte la passe d’armes avec brio et "
+                        + "inflige 3 de dégâts à son adversaire. Il lui reste 11 de vitalité et il "
                         + "vacille."));
+    }
+
+    @Test
+    void leCoupCritiqueAuRUDe0ExploseLesDegats() {
+        Character agent = agent();
+        // qualifications : reussite critique (jet 30, RU 0) : coup critique de 10 points,
+        // relance du de des unites : 5, total 15 >= 14 de vitalite, puis force echoue
+        // mais l'adversaire n'a plus de vitalite au bilan du round
+        Mission mission = Missions.grandTournoiDArtsMartiauxRapide();
+        MissionExecution execution = MissionExecution.start(mission, List.of(agent),
+                script(30, 5, 100, 1), START);
+
+        assertThat(execution.advance(START.plus(Duration.ofDays(1)))).isTrue();
+        assertThat(execution.isReussie()).isTrue();
+        assertThat(textesDuJournal(execution))
+                .anyMatch(l -> l.contains("Coup critique (RU 0) : 10 points puis relances du dé "
+                        + "des unités = 15 de dégâts."));
+        assertThat(textesDuJournal(execution))
+                .anyMatch(l -> l.contains("L’adversaire n’a plus de vitalité : il ne parvient "
+                        + "pas à se relever. L’arrangeur a vaincu."));
     }
 
     @Test
     void uneReussiteSimpleFaitBouclerLeCombatEtBlesseLadversaire() {
         Character agent = agent();
-        // qualifications : reussite simple (jet 31, degats 1D10 : de 2), le combat boucle,
+        // qualifications : reussite simple (jet 31, RU 1, degats 3), le combat boucle,
         // puis reussite majeure et force reussie, le reste du tournoi se joue en reussites majeures
         Mission mission = Missions.grandTournoiDArtsMartiauxRapide();
         MissionExecution execution = MissionExecution.start(mission, List.of(agent),
-                script(31, 2, 1, 1, 1, 1, 1, 1, 1, 1), START);
+                script(31, 1, 1, 1, 1, 1, 1, 1, 1, 1), START);
 
         assertThat(execution.advance(START.plus(Duration.ofDays(1)))).isTrue();
         assertThat(execution.isReussie()).isTrue();
@@ -83,26 +111,17 @@ class GrandTournoiDArtsMartiauxTest {
                 .filter(l -> l.contains("tente le test de Bagarre")).count())
                 .isGreaterThanOrEqualTo(2);
         assertThat(textesDuJournal(execution))
-                .anyMatch(l -> l.contains("L’arrangeur inflige les dégâts standards à son "
-                        + "adversaire : 1D10 : 2 → l’adversaire subit 2 de dégâts. Il lui reste "
-                        + "12 de vitalité."));
+                .anyMatch(l -> l.contains("L’arrangeur remporte la passe d’armes et inflige "
+                        + "3 de dégâts à son adversaire. Il lui reste 11 de vitalité."));
     }
 
     @Test
     void ladversaireAMoinsDeVitalitePerdLeCombat() {
         Character agent = agent();
-        // chaque round : reussite simple (jet 31) et 2 degats (de 2) : 14 - 7 x 2 = 0
+        // chaque round : reussite simple (jet 31, RU 1, degats 3) : 14 - 5 x 3 = 0 (dernier
+        // round plafonne a 2)
         Mission mission = Missions.grandTournoiDArtsMartiauxRapide();
-        MissionExecution execution = MissionExecution.start(mission, List.of(agent),
-                new RandomSource() {
-                    private boolean jet = true;
-
-                    @Override
-                    public int roll() {
-                        jet = !jet;
-                        return jet ? 2 : 31;
-                    }
-                }, START);
+        MissionExecution execution = MissionExecution.start(mission, List.of(agent), TOUJOURS_31, START);
 
         assertThat(execution.advance(START.plus(Duration.ofDays(1)))).isTrue();
         assertThat(execution.isReussie()).isTrue();
@@ -116,22 +135,25 @@ class GrandTournoiDArtsMartiauxTest {
     @Test
     void unEchecMajeurSuiviDunEchecDeForceElimineLarrangeur() {
         Character agent = agent();
-        // qualifications : echec majeur a la bagarre (2D10 de degats), echec a la force de se relever
+        // qualifications : echec majeur a la bagarre (jet 95, RU 5, degats de l'adversaire :
+        // (FOR 5 - 3) + RU 5 = 7), echec a la force de se relever (jet 100)
         Mission mission = Missions.grandTournoiDArtsMartiauxRapide();
         MissionExecution execution = MissionExecution.start(mission, List.of(agent),
-                script(95, 2, 2, 100), START);
+                script(95, 100), START);
 
         assertThat(execution.advance(START.plus(Duration.ofDays(1)))).isTrue();
         assertThat(execution.isReussie()).isFalse();
         assertThat(textesDuJournal(execution))
                 .anyMatch(l -> l.contains("encaisse un coup terrible"));
         assertThat(textesDuJournal(execution))
-                .anyMatch(l -> l.contains("subit 2D10 degats"));
+                .anyMatch(l -> l.contains("Dégâts à mains nues : (FOR 5 - 3) + RU 5 = 7."));
+        assertThat(textesDuJournal(execution))
+                .anyMatch(l -> l.contains("subit 7 degats (vitalite restante : 3)"));
         assertThat(textesDuJournal(execution))
                 .anyMatch(l -> l.contains("L’arrangeur ne parvient pas à se relever. Il est vaincu."));
         assertThat(textesDuJournal(execution))
                 .anyMatch(l -> l.contains("L’arrangeur est éliminé du tournoi."));
-        assertThat(agent.vitalite()).isEqualTo(6);
+        assertThat(agent.vitalite()).isEqualTo(3);
     }
 
     private Character agent() {
