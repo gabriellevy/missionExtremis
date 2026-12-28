@@ -1364,6 +1364,104 @@ public final class Missions {
                 Set.of(Coterie.JACOBINS));
     }
 
+    /**
+     * "Grand tournoi d'arts martiaux" (wiki, page du même nom) : le
+     * plus grand tournoi d'arts martiaux mixtes du monde a lieu dans
+     * la Ville au grand palais. La plupart des coteries y envoient
+     * des champions mais le consul peut y envoyer un arrangeur pour
+     * renforcer son autorité. Limitation spéciale : le joueur ne peut
+     * envoyer qu'un seul arrangeur dans cette mission. L'arrangeur
+     * doit franchir successivement les qualifications (+20), les
+     * quarts de finale (+10), les demi-finales (0) et la finale
+     * (-10), chacune étant une instance de la boîte générique
+     * "Combat à mains nues un contre un" de plus en plus difficile,
+     * avec dix-huit heures d'attente entre chaque phase.
+     */
+    public static Mission grandTournoiDArtsMartiaux() {
+        return grandTournoi(Duration.ofHours(2), Duration.ofHours(18));
+    }
+
+    public static Mission grandTournoiDArtsMartiauxRapide() {
+        return grandTournoi(Duration.ofSeconds(1), Duration.ofSeconds(1));
+    }
+
+    private static Mission grandTournoi(Duration dCombat, Duration dAttente) {
+        Boite qualifications = BoitesEvenementsGeneriques.combatAMainsNuesUnContreUn(
+                "qualifications", 20, dCombat, "attente-quarts-de-finale", "elimine-du-tournoi");
+        Boite quartsDeFinale = BoitesEvenementsGeneriques.combatAMainsNuesUnContreUn(
+                "quarts-de-finale", 10, dCombat, "attente-demi-finales", "elimine-du-tournoi");
+        Boite demiFinales = BoitesEvenementsGeneriques.combatAMainsNuesUnContreUn(
+                "demi-finales", 0, dCombat, "attente-finale", "elimine-du-tournoi");
+        Boite finale = BoitesEvenementsGeneriques.combatAMainsNuesUnContreUn(
+                "finale", -10, dCombat, "champion-du-monde", "elimine-du-tournoi");
+
+        List<EvtMission> evenements = new ArrayList<>();
+        evenements.add(EvtMission.builder("arrivee-au-grand-palais", "Arrivée au grand palais")
+                .introduction("L’arrangeur arrive au grand palais où se tient le plus grand "
+                        + "tournoi d’arts martiaux mixtes du monde.")
+                .succes(EffetReussite.builder()
+                        .evenementSuivant(qualifications.entree())
+                        .build())
+                .build());
+        evenements.addAll(qualifications.evenements());
+        evenements.add(EvtMission.builder("attente-quarts-de-finale", "Début des quarts de finale")
+                .introduction("L’arrangeur est qualifié pour la phase suivante : les quarts de "
+                        + "finale débutent dans dix-huit heures.")
+                .duree(dAttente)
+                .succes(EffetReussite.builder()
+                        .evenementSuivant(quartsDeFinale.entree())
+                        .build())
+                .build());
+        evenements.addAll(quartsDeFinale.evenements());
+        evenements.add(EvtMission.builder("attente-demi-finales", "Début des demi-finales")
+                .introduction("L’arrangeur est qualifié pour la phase suivante : les demi-finales "
+                        + "débutent dans dix-huit heures.")
+                .duree(dAttente)
+                .succes(EffetReussite.builder()
+                        .evenementSuivant(demiFinales.entree())
+                        .build())
+                .build());
+        evenements.addAll(demiFinales.evenements());
+        evenements.add(EvtMission.builder("attente-finale", "C'est la finale")
+                .introduction("L’arrangeur est qualifié pour la dernière phase : la finale "
+                        + "débute dans dix-huit heures.")
+                .duree(dAttente)
+                .succes(EffetReussite.builder()
+                        .evenementSuivant(finale.entree())
+                        .build())
+                .build());
+        evenements.addAll(finale.evenements());
+        evenements.add(EvtMission.builder("elimine-du-tournoi", "Éliminé du tournoi")
+                .introduction("L’arrangeur ne parvient pas à se relever : il est éliminé du "
+                        + "tournoi.")
+                .duree(Duration.ZERO)
+                .effet("L’arrangeur est éliminé du tournoi.")
+                .build());
+        evenements.add(EvtMission.builder("champion-du-monde", "Champion du monde")
+                .introduction("L’adversaire de la finale ne parvient pas à se relever.")
+                .duree(Duration.ZERO)
+                .effet("L’arrangeur est champion du monde !")
+                .succes(EffetReussite.builder()
+                        .evenementSuivant(null)
+                        .build())
+                .build());
+
+        return new Mission(
+                "grand-tournoi-d-arts-martiaux",
+                "Grand tournoi d’arts martiaux",
+                "Le plus grand tournoi d’arts martiaux mixtes du monde a lieu dans la Ville au "
+                        + "grand palais. La plupart des coteries y envoient des champions mais vous "
+                        + "pouvez y envoyer les vôtres au nom du consul pour renforcer son autorité. "
+                        + "Limitation spéciale : un seul arrangeur peut être envoyé dans cette "
+                        + "mission.",
+                Lieu.PARIS_8E,
+                List.of(Competence.BAGARRE, Competence.FORCE, Competence.ENDURANCE),
+                evenements,
+                Set.of(),
+                false,
+                1);
+    }
+
     private static boolean aLaSpecialite(Character personnage, String prefixe) {
         return personnage.specialites().stream()
                 .anyMatch(s -> s.toLowerCase().startsWith(prefixe));

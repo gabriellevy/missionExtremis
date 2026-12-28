@@ -347,6 +347,81 @@ public final class BoitesEvenementsGeneriques {
     }
 
     /**
+     * "Combat à mains nues un contre un" (wiki, page du même nom) : un
+     * duel sportif entre l'arrangeur et un adversaire, sans aucune
+     * intervention extérieure. Chaque round est un test de bagarre à
+     * la difficulté donnée : une réussite inflige les dégâts standards
+     * à l'adversaire, un échec les inflige à l'arrangeur. Une réussite
+     * avec marge donne l'occasion d'envoyer l'adversaire au tapis (test
+     * de force), un échec avec marge met l'arrangeur au tapis (test de
+     * force pour se relever) : le combat s'arrête dès qu'un combattant
+     * ne parvient pas à se relever. Comme le combat est à mains nues,
+     * le vaincu ne risque pas de mourir mais à la fin du combat chacun
+     * des deux combattants regagne son endurance en vitalité.
+     */
+    public static Boite combatAMainsNuesUnContreUn(String prefixe, int difficulte, Duration duree,
+                                                  String evenementEnCasDeVictoire,
+                                                  String evenementEnCasDeDefaite) {
+        String bagarre = prefixe + "-bagarre";
+        String forceAttaque = prefixe + "-force-attaque";
+        String forceDefense = prefixe + "-force-defense";
+        return new Boite(List.of(
+                EvtMission.builder(bagarre, "Combat à mains nues un contre un")
+                        .introduction("L’arrangeur et son adversaire se combattent à mains nues, "
+                                + "sans aucune intervention extérieure.")
+                        .duree(duree)
+                        .test(new SimpleTest(Competence.BAGARRE, difficulte))
+                        .succes(EffetReussite.builder()
+                                .texteSimple("L’arrangeur inflige les dégâts standards à son "
+                                        + "adversaire.")
+                                .texteSuperieur("L’arrangeur prend nettement l’avantage : son "
+                                        + "adversaire vacille.")
+                                .evenementSuivant(bagarre)
+                                .evenementSuivantSuperieur(forceAttaque)
+                                .build())
+                        .echec(EffetEchec.builder()
+                                .texteSimple("L’arrangeur subit les dégâts standards : il perd "
+                                        + "1D10 de vitalité.")
+                                .texteSuperieur("L’arrangeur encaisse un coup terrible : il perd "
+                                        + "2D10 de vitalité et vacille.")
+                                .degatsAleatoires(1, 10)
+                                .degatsAleatoiresSuperieur(2, 10)
+                                .evenementSuivant(bagarre)
+                                .evenementSuivantSuperieur(forceDefense)
+                                .build())
+                        .build(),
+                EvtMission.builder(forceAttaque, "Adversaire au tapis")
+                        .introduction("L’adversaire vacille : l’arrangeur tente de l’envoyer au "
+                                + "tapis.")
+                        .test(new SimpleTest(Competence.FORCE, difficulte))
+                        .succes(EffetReussite.builder()
+                                .texteSimple("L’adversaire de l’arrangeur ne parvient pas à se "
+                                        + "relever. L’arrangeur a vaincu.")
+                                .evenementSuivant(evenementEnCasDeVictoire)
+                                .build())
+                        .echec(EffetEchec.builder()
+                                .texteSimple("L’adversaire se relève et le combat continue.")
+                                .evenementSuivant(bagarre)
+                                .build())
+                        .build(),
+                EvtMission.builder(forceDefense, "Arrangeur au tapis")
+                        .introduction("L’arrangeur vacille après un coup terrible : il tente de "
+                                + "se relever.")
+                        .test(new SimpleTest(Competence.FORCE, difficulte))
+                        .succes(EffetReussite.builder()
+                                .texteSimple("L’arrangeur se relève et le combat continue.")
+                                .evenementSuivant(bagarre)
+                                .build())
+                        .echec(EffetEchec.builder()
+                                .texteSimple("L’arrangeur ne parvient pas à se relever. Il est "
+                                        + "vaincu.")
+                                .evenementSuivant(evenementEnCasDeDefaite)
+                                .build())
+                        .build()),
+                bagarre);
+    }
+
+    /**
      * Un personnage possede une arme à feu (fusil, fusil à pompe,
      * carabine, pistolet, revolver, arquebuse, mousquet...) dans
      * son inventaire : le fusil à pompe silencieux de Chigur et le

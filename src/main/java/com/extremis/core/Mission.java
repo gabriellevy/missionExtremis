@@ -16,17 +16,29 @@ import java.util.stream.Collectors;
  */
 public record Mission(String id, String titre, String brief, Lieu lieu,
                       List<Competence> competencesCritiques, List<EvtMission> evenements,
-                      Set<Coterie> coteriesInterdites, boolean rejouable) {
+                      Set<Coterie> coteriesInterdites, boolean rejouable, int tailleEquipeMax) {
+
+    /** Taille d'équipe maximale d'une mission sans limitation spéciale. */
+    public static final int TAILLE_EQUIPE_MAX_DEFAUT = 4;
 
     public Mission(String id, String titre, String brief, Lieu lieu,
                    List<Competence> competencesCritiques, List<EvtMission> evenements) {
-        this(id, titre, brief, lieu, competencesCritiques, evenements, Set.of(), false);
+        this(id, titre, brief, lieu, competencesCritiques, evenements, Set.of(), false,
+                TAILLE_EQUIPE_MAX_DEFAUT);
     }
 
     public Mission(String id, String titre, String brief, Lieu lieu,
                    List<Competence> competencesCritiques, List<EvtMission> evenements,
                    Set<Coterie> coteriesInterdites) {
-        this(id, titre, brief, lieu, competencesCritiques, evenements, coteriesInterdites, false);
+        this(id, titre, brief, lieu, competencesCritiques, evenements, coteriesInterdites, false,
+                TAILLE_EQUIPE_MAX_DEFAUT);
+    }
+
+    public Mission(String id, String titre, String brief, Lieu lieu,
+                   List<Competence> competencesCritiques, List<EvtMission> evenements,
+                   Set<Coterie> coteriesInterdites, boolean rejouable) {
+        this(id, titre, brief, lieu, competencesCritiques, evenements, coteriesInterdites, rejouable,
+                TAILLE_EQUIPE_MAX_DEFAUT);
     }
 
     public Mission {

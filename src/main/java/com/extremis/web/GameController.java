@@ -576,7 +576,7 @@ public class GameController {
                 game.characterById(id).ifPresent(equipe::add);
             }
         }
-        if (equipe.isEmpty() || equipe.size() > 4) {
+        if (equipe.isEmpty() || equipe.size() > mission.tailleEquipeMax()) {
             log.info("Lancement de mission refuse : equipe invalide ({} membres).", equipe.size());
             return "redirect:/";
         }

@@ -49,4 +49,9 @@ public class MissionConfig {
     public Mission rechercheDeLArchePerdue() {
         return Missions.rechercheDeLArchePerdue();
     }
+
+    @Bean
+    public Mission grandTournoiDArtsMartiaux() {
+        return Missions.grandTournoiDArtsMartiaux();
+    }
 }
