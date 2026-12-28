@@ -237,7 +237,8 @@ public final class ResolveurDEvenement {
 
     private void initialiserCompteur(InitialisationCompteur initialisation, EtatMission etat,
                                      Consumer<LigneJournal> journal) {
-        int valeur = lancerDes(initialisation.des());
+        int valeur = initialisation.des() != null
+                ? lancerDes(initialisation.des()) : initialisation.valeurFixe();
         etat.definirCompteur(initialisation.nom(), valeur);
         if (initialisation.texte() != null) {
             journal.accept(new LigneJournal(initialisation.texte()

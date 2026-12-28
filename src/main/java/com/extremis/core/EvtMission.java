@@ -39,7 +39,7 @@ public final class EvtMission {
      */
     public record DesDegats(int nombreDeDes, int faces) {}
 
-    public record InitialisationCompteur(String nom, DesDegats des, String texte) {}
+    public record InitialisationCompteur(String nom, int valeurFixe, DesDegats des, String texte) {}
 
     public record RetraitCompteur(String nom, int valeurFixe, DesDegats desAleatoires) {}
 
@@ -140,6 +140,12 @@ public final class EvtMission {
 
             public Builder retraitCompteur(String nom, int valeur) {
                 this.retraitCompteur = new RetraitCompteur(nom, valeur, null);
+                return this;
+            }
+
+            public Builder retraitCompteurAleatoire(String nom, int nombreDeDes, int faces) {
+                this.retraitCompteur = new RetraitCompteur(nom, 0,
+                        new DesDegats(nombreDeDes, faces));
                 return this;
             }
 
@@ -407,8 +413,17 @@ public final class EvtMission {
         }
 
         public Builder initialiserCompteurAleatoire(String nom, int nombreDeDes, int faces, String texte) {
-            this.initialisationCompteur = new InitialisationCompteur(nom,
+            this.initialisationCompteur = new InitialisationCompteur(nom, 0,
                     new DesDegats(nombreDeDes, faces), texte);
+            return this;
+        }
+
+        /**
+         * Initialise un compteur a une valeur fixe (par exemple la
+         * vitalite d'un adversaire), avec un texte de journal ou null.
+         */
+        public Builder initialiserCompteur(String nom, int valeur, String texte) {
+            this.initialisationCompteur = new InitialisationCompteur(nom, valeur, null, texte);
             return this;
         }
 

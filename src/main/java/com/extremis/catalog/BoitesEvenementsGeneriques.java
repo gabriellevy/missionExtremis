@@ -349,34 +349,53 @@ public final class BoitesEvenementsGeneriques {
     /**
      * "Combat à mains nues un contre un" (wiki, page du même nom) : un
      * duel sportif entre l'arrangeur et un adversaire, sans aucune
-     * intervention extérieure. Chaque round est un test de bagarre à
-     * la difficulté donnée : une réussite inflige les dégâts standards
-     * à l'adversaire, un échec les inflige à l'arrangeur. Une réussite
-     * avec marge donne l'occasion d'envoyer l'adversaire au tapis (test
-     * de force), un échec avec marge met l'arrangeur au tapis (test de
-     * force pour se relever) : le combat s'arrête dès qu'un combattant
-     * ne parvient pas à se relever. Comme le combat est à mains nues,
-     * le vaincu ne risque pas de mourir mais à la fin du combat chacun
-     * des deux combattants regagne son endurance en vitalité.
+     * intervention extérieure. L'adversaire a 14 points de vitalité,
+     * suivis par un compteur : chaque round est un test de bagarre à
+     * la difficulté donnée, une réussite inflige les dégâts standards
+     * (1D10) à l'adversaire, un échec les inflige à l'arrangeur, et
+     * le journal affiche le calcul et la vitalité restante du blessé.
+     * Une réussite avec marge donne l'occasion d'envoyer l'adversaire
+     * au tapis (test de force), un échec avec marge met l'arrangeur
+     * au tapis (test de force pour se relever) : le combat s'arrête
+     * dès qu'un combattant tombe à 0 de vitalité ou ne parvient pas à
+     * se relever. Comme le combat est à mains nues, le vaincu ne
+     * risque pas de mourir mais à la fin du combat chacun des deux
+     * combattants regagne son endurance en vitalité.
      */
     public static Boite combatAMainsNuesUnContreUn(String prefixe, int difficulte, Duration duree,
                                                   String evenementEnCasDeVictoire,
                                                   String evenementEnCasDeDefaite) {
+        String debut = prefixe + "-debut";
         String bagarre = prefixe + "-bagarre";
+        String bilan = prefixe + "-bilan";
+        String vitaliteAdversaire = prefixe + "-vitalite-adversaire";
         String forceAttaque = prefixe + "-force-attaque";
         String forceDefense = prefixe + "-force-defense";
         return new Boite(List.of(
+                EvtMission.builder(debut, "Début du combat à mains nues")
+                        .introduction("L’arrangeur et son adversaire entrent sur l’aire de "
+                                + "combat pour s’affronter à mains nues, sans aucune "
+                                + "intervention extérieure.")
+                        .initialiserCompteur(vitaliteAdversaire, 14,
+                                "L’adversaire de l’arrangeur a 14 de vitalité.")
+                        .succes(EffetReussite.builder()
+                                .evenementSuivant(bagarre)
+                                .build())
+                        .build(),
                 EvtMission.builder(bagarre, "Combat à mains nues un contre un")
-                        .introduction("L’arrangeur et son adversaire se combattent à mains nues, "
-                                + "sans aucune intervention extérieure.")
+                        .introduction("L’arrangeur et son adversaire échangent les coups.")
                         .duree(duree)
                         .test(new SimpleTest(Competence.BAGARRE, difficulte))
                         .succes(EffetReussite.builder()
                                 .texteSimple("L’arrangeur inflige les dégâts standards à son "
-                                        + "adversaire.")
-                                .texteSuperieur("L’arrangeur prend nettement l’avantage : son "
-                                        + "adversaire vacille.")
-                                .evenementSuivant(bagarre)
+                                        + "adversaire : 1D10 : [jet] → l’adversaire subit [nombre] "
+                                        + "de dégâts. Il lui reste [restant] de vitalité.")
+                                .texteSuperieur("L’arrangeur porte un coup terrible : 1D10 : "
+                                        + "[jet] → l’adversaire subit [nombre] de dégâts. Il lui "
+                                        + "reste [restant] de vitalité et il vacille.")
+                                .retraitCompteurAleatoire(vitaliteAdversaire, 1, 10)
+                                .retraitCompteurAleatoireSuperieur(vitaliteAdversaire, 1, 10)
+                                .evenementSuivant(bilan)
                                 .evenementSuivantSuperieur(forceAttaque)
                                 .build())
                         .echec(EffetEchec.builder()
@@ -401,7 +420,7 @@ public final class BoitesEvenementsGeneriques {
                                 .build())
                         .echec(EffetEchec.builder()
                                 .texteSimple("L’adversaire se relève et le combat continue.")
-                                .evenementSuivant(bagarre)
+                                .evenementSuivant(bilan)
                                 .build())
                         .build(),
                 EvtMission.builder(forceDefense, "Arrangeur au tapis")
@@ -417,8 +436,17 @@ public final class BoitesEvenementsGeneriques {
                                         + "vaincu.")
                                 .evenementSuivant(evenementEnCasDeDefaite)
                                 .build())
+                        .build(),
+                EvtMission.builder(bilan, "Bilan du round")
+                        .brancheEtat("L’adversaire n’a plus de vitalité : il ne parvient pas à "
+                                + "se relever. L’arrangeur a vaincu.",
+                                (equipe, etat) -> etat.compteur(vitaliteAdversaire) <= 0,
+                                evenementEnCasDeVictoire)
+                        .brancheEtat("L’adversaire est toujours debout : le combat continue.",
+                                (equipe, etat) -> true,
+                                bagarre)
                         .build()),
-                bagarre);
+                debut);
     }
 
     /**
