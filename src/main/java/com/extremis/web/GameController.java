@@ -105,8 +105,9 @@ public class GameController {
                     etat.fini ? null : tempsAvantProchainEvenement(etat),
                     etat.fini ? null : secondesAvantProchainEvenement(etat))));
         }
-        paires.sort(Map.Entry.comparingKey(Comparator.comparing(
-                this::derniereActivite, Comparator.reverseOrder())));
+        paires.sort(Comparator.comparing(
+                paire -> derniereActivite(paire.getKey()),
+                Comparator.nullsLast(Comparator.reverseOrder())));
         return paires.stream().map(Map.Entry::getValue).toList();
     }
 
