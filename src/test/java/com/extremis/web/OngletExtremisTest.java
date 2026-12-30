@@ -63,11 +63,11 @@ class OngletExtremisTest {
     void apresReinitialisationUsineTroisPersonnagesSontRecrutesAuHasard() {
         game.reinitialiserUsine();
 
-        assertThat(personnages.findAll()).hasSize(11);
+        assertThat(personnages.findAll()).hasSize(12);
         assertThat(personnages.findByRecruteTrue()).hasSize(3);
-        assertThat(personnages.findByRecruteFalse()).hasSize(8);
+        assertThat(personnages.findByRecruteFalse()).hasSize(9);
         assertThat(game.roster()).hasSize(3);
-        assertThat(game.availableCharacters()).hasSize(8).allMatch(c -> !c.isRecrute());
+        assertThat(game.availableCharacters()).hasSize(9).allMatch(c -> !c.isRecrute());
     }
 
     @Test

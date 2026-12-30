@@ -112,6 +112,10 @@ public class CharacterSeeder implements ApplicationRunner {
                 log.info("Maîtrises Exorcisme et Théologie ajoutees au Père Damian Karras");
             }
         });
+        if (!repository.existsById("seed-14")) {
+            genereLeRatisseur();
+            ajoute[0] = true;
+        }
         if (ajoute[0]) {
             log.info("Personnages manquants ajoutes au catalogue");
         }
@@ -150,6 +154,46 @@ public class CharacterSeeder implements ApplicationRunner {
                     log.info("Fusil à pompe silencieux de Chigur ajoute a son inventaire");
                     ajoute[0] = true;
                 });
+    }
+
+    /**
+     * Fiche wiki "Le Ratisseur" (perso skaven du catalogue) : ferrailleur
+     * de 45 ans vivant sur sa péniche, base de competences 30.
+     * Vitalite et sang-froid deduits des caracs (formule du wiki) :
+     * 14 et 15.
+     */
+    private void genereLeRatisseur() {
+        seed("seed-14", "Le Ratisseur", "Skavens", "capitaine de péniche ferrailleur",
+                new Competence[]{Competence.CHARME, Competence.COMMANDEMENT, Competence.CREDIT_SOCIAL,
+                        Competence.ELOQUENCE, Competence.ENDURANCE, Competence.EVALUATION,
+                        Competence.FORCE, Competence.FORCE_MENTALE, Competence.HABILETE,
+                        Competence.INTELLIGENCE, Competence.MARCHANDAGE, Competence.PERCEPTION,
+                        Competence.PERIPLE},
+                new int[]{-13, 5, -10, -3, 10, 20, -15, -10, 20, 20, 22, 15, 8},
+                new String[]{ViceEtVertu.VALEUREUX.vice(), ViceEtVertu.TRAVAILLEUR.vertu(),
+                        ViceEtVertu.ARTIFICIALISTE.vertu()}, 30);
+        repository.findById("seed-14").ifPresent(c -> {
+            c.addSpecialite("Égouts + 20");
+            c.addMaitrise("Nyctalope");
+            c.addMaitrise("Natation");
+            c.addMaitrise("Cuisinier");
+            c.addMaitrise("Mécanique");
+            c.addMaitrise("Navigation fluviale");
+            c.addMaitrise("Résistance/Volonté");
+            c.setVitaliteDepart(14);
+            c.setVitalite(14);
+            c.setSangFroidDepart(15);
+            c.setSangFroid(15);
+            c.setDescription("Ferrailleur de 45 ans, il vit et travaille sur une barge de fleuve transportant "
+                    + "des débris métalliques, très attaché à sa péniche qu'il traîne sur les canaux "
+                    + "(notamment le canal Saint-Martin). Ancien mousse, il a tenté d'étudier pour devenir "
+                    + "capitaine de navire mais a échoué et est devenu capitaine de barge, un peu aigri. "
+                    + "Vécus : a fait plusieurs longs voyages en Amérique du Sud et en Asie ; a vu un marin "
+                    + "passer par-dessus bord pendant une terrible tempête ; a contracté la lèpre au temps "
+                    + "où il vivait dans les tunnels pollués des Skavens. Handicaps : peur des tempêtes, "
+                    + "unijambiste (jambe de bois), parasite de la volonté, lèpre récurrente.");
+            repository.save(c);
+        });
     }
 
     private void genereChigur() {
@@ -411,6 +455,7 @@ public class CharacterSeeder implements ApplicationRunner {
         generePereDamianKarras();
         genereJeanTrenton();
         genereChigur();
+        genereLeRatisseur();
         log.info("Catalogue de personnages initialise : {} personnages", repository.count());
     }
 
