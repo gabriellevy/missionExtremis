@@ -184,14 +184,13 @@ public class CharacterSeeder implements ApplicationRunner {
             c.setVitalite(14);
             c.setSangFroidDepart(15);
             c.setSangFroid(15);
-            c.setDescription("Ferrailleur de 45 ans, il vit et travaille sur une barge de fleuve transportant "
-                    + "des débris métalliques, très attaché à sa péniche qu'il traîne sur les canaux "
-                    + "(notamment le canal Saint-Martin). Ancien mousse, il a tenté d'étudier pour devenir "
+            c.setDescription("Il vit et travaille sur une barge de fleuve transportant "
+                    + "des débris métalliques, très attaché à sa péniche qu'il traîne sur les canaux. "
+                    + "Ancien mousse, il a tenté d'étudier pour devenir "
                     + "capitaine de navire mais a échoué et est devenu capitaine de barge, un peu aigri. "
-                    + "Vécus : a fait plusieurs longs voyages en Amérique du Sud et en Asie ; a vu un marin "
+                    + "Il a fait plusieurs longs voyages en Amérique du Sud et en Asie ; a vu un marin "
                     + "passer par-dessus bord pendant une terrible tempête ; a contracté la lèpre au temps "
-                    + "où il vivait dans les tunnels pollués des Skavens. Handicaps : peur des tempêtes, "
-                    + "unijambiste (jambe de bois), parasite de la volonté, lèpre récurrente.");
+                    + "où il vivait dans les tunnels pollués des Skavens.");
             repository.save(c);
         });
     }
