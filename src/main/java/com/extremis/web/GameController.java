@@ -77,24 +77,37 @@ public class GameController {
      * chacune depuis que le joueur a ouvert la page de la mission ; le
      * repere de lecture n'est mis a jour que lors de cette visite.
      */
+    /**
+     * Missions en cours ou terminees avec les evenements survenus dans
+     * chacune depuis que le joueur a ouvert la page de la mission ; le
+     * repere de lecture n'est mis a jour que lors de cette visite. Les
+     * missions terminees sans evenement recent a afficher sont omises ;
+     * les plus recentes apparaissent en premier.
+     */
     private List<MissionAccueilView> missionsAccueil() {
-        List<MissionAccueilView> missions = new ArrayList<>();
+        List<Map.Entry<EtatMission, MissionAccueilView>> paires = new ArrayList<>();
         for (Map.Entry<Long, EtatMission> e : missionsActives.entrySet()) {
             EtatMission etat = e.getValue();
             List<LigneJournalView> recents = etat.lignesConstatesAccueil < 0
                     ? etat.journal
                     : etat.journal.subList(etat.lignesConstatesAccueil, etat.journal.size());
+            if (etat.fini && recents.isEmpty()) {
+                continue;
+            }
             Mission definition = missionDefinition(etat.entity.getMissionId());
-            missions.add(new MissionAccueilView(
+            paires.add(Map.entry(etat, new MissionAccueilView(
                     e.getKey(),
                     etat.entity.getMissionTitle(),
                     definition == null ? null : illustrationsMissions.dataUri(definition.id()),
                     etat.fini,
                     missionTeam(etat),
-                    new ArrayList<>(recents)));
+                    new ArrayList<>(recents),
+                    etat.fini ? null : tempsAvantProchainEvenement(etat),
+                    etat.fini ? null : secondesAvantProchainEvenement(etat))));
         }
-        missions.sort(Comparator.comparingInt(m -> m.evenementsRecents().isEmpty() ? 1 : 0));
-        return missions;
+        paires.sort(Map.Entry.comparingKey(Comparator.comparing(
+                this::derniereActivite, Comparator.reverseOrder())));
+        return paires.stream().map(Map.Entry::getValue).toList();
     }
 
     private Instant maintenant(EtatMission etat) {
@@ -128,6 +141,13 @@ public class GameController {
                           @RequestParam(required = false) String filtre) {
         game.gagnerJokerQuotidien(Instant.now());
         rechargerMissionsActives();
+        if (onglet == null || ONGLET_ACCUEIL.equals(onglet)) {
+            for (EtatMission etat : List.copyOf(missionsActives.values())) {
+                if (!etat.fini && !etat.execution.isFinished()) {
+                    tickMission(etat);
+                }
+            }
+        }
         if (onglet != null && !ONGLET_ACCUEIL.equals(onglet)
                 && !"personnages".equals(onglet) && !"missions".equals(onglet)) {
             try {
