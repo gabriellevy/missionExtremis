@@ -13,4 +13,6 @@ public record MissionAccueilView(
         String illustration,
         boolean terminee,
         List<TeamMemberView> equipe,
-        List<LigneJournalView> evenementsRecents) {}
+        List<LigneJournalView> evenementsRecents,
+        String tempsAvantProchainTest,
+        Long secondesAvantProchainTest) {}
